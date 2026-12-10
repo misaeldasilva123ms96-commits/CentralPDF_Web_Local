@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { PDFDocument } from 'pdf-lib';
 import { pdfToImagesTool } from './pdf-to-images';
 import type { FileInput } from '../core/types';
@@ -61,11 +61,16 @@ describe('pdfToImagesTool', () => {
   });
 
   it('falha com ok:false de forma graciosa quando o ambiente não tem canvas', async () => {
-    const input = await makePdf(2);
-    const result = await pdfToImagesTool.execute({ inputs: [input], parameters: {} });
-    expect(result.ok).toBe(false);
-    expect(result.outputs).toHaveLength(0);
-    expect(result.warnings.some((w) => w.includes('canvas'))).toBe(true);
+    const getContext = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+    try {
+      const input = await makePdf(2);
+      const result = await pdfToImagesTool.execute({ inputs: [input], parameters: {} });
+      expect(result.ok).toBe(false);
+      expect(result.outputs).toHaveLength(0);
+      expect(result.warnings.some((w) => w.includes('canvas'))).toBe(true);
+    } finally {
+      getContext.mockRestore();
+    }
   });
 
   it('cancela cooperativamente e retorna estado de cancelamento', async () => {
