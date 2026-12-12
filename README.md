@@ -12,11 +12,11 @@
 
 **[Abrir o aplicativo](https://misaeldasilva123ms96-commits.github.io/CentralPDF_Web_Local/)** · **[Baixar para Windows](https://github.com/misaeldasilva123ms96-commits/CentralPDF_Web_Local/releases/latest)** · **[Documentação](docs/README.md)** · **[Contribuir](CONTRIBUTING.md)**
 
-O processamento de PDFs e imagens acontece no navegador, sem upload dos documentos para um servidor da aplicação. Use o site ou um servidor local no computador. Os erros técnicos são compartilhados automaticamente com Sentry e podem ser desativados em cada navegador. O envio usa apenas categorias previstas, sem documentos; compartilhar tempos de processamento exige uma autorização adicional.
+O processamento de PDFs e imagens acontece no navegador, sem upload dos documentos para um servidor da aplicação. Use o site ou um servidor local no computador. O envio de erros técnicos ao Sentry requer autorização explícita em Qualidade / Autodiagnóstico. O envio usa apenas categorias previstas, sem documentos; compartilhar tempos de processamento exige uma autorização adicional.
 
-O link **Administração** no rodapé abre o [painel privado](https://centralpdf-admin-homologacao.misaeldasilva123-ms96.workers.dev/), com senha e TOTP. Em **Compatibilidade e modo offline → Área do administrador**, a opção **Permitir estatísticas de uso (opcional)** começa ativada. Desativar fica salvo neste navegador e continua valendo nas próximas visitas. Somente operações com a coleta ativada entram nos indicadores, com cobertura parcial e sem documentos ou nomes de arquivos. Avisos publicados aparecem nos clientes online. Detalhes de limites, retenção, pausa global e leitura do Sentry estão no [guia administrativo](admin/README.md).
+O link **Administração** no rodapé abre o [painel privado](https://centralpdf-admin-homologacao.misaeldasilva123-ms96.workers.dev/), com senha e TOTP. Em **Compatibilidade e modo offline → Área do administrador**, a opção **Permitir estatísticas de uso (opcional)** começa desativada. Desativar fica salvo neste navegador e continua valendo nas próximas visitas. Somente operações com a coleta ativada entram nos indicadores, com cobertura parcial e sem documentos ou nomes de arquivos. Avisos publicados aparecem nos clientes online. Detalhes de limites, retenção, pausa global e leitura do Sentry estão no [guia administrativo](admin/README.md).
 
-> **Estado da documentação — 19/11/2026.** O site usa a aplicação da raiz (`index.html` + `assets/`). A migração React/TypeScript em [`app/`](app/README.md) é separada e ainda não substitui o produto publicado. A versão atual do código é **3.0.1**, em preparação; a tag e os novos artefatos ainda não foram publicados. A distribuição Windows **3.0.0**, anterior às correções atuais, está na [release v3.0.0](https://github.com/misaeldasilva123ms96-commits/CentralPDF_Web_Local/releases/tag/v3.0.0), com pacote completo, checksums e proveniência do build. Baixe o ZIP e extraia todo o conteúdo; o executável separado precisa dos arquivos do pacote. O executável da 3.0.0 usa Go 1.26.10 e é sinalizado por GO-2026-6859; a 3.0.1 inclui o servidor recompilado com Go 1.26.12. Consulte o [histórico](CHANGELOG.md) e confira a versão de instalações antigas antes de comparar as distribuições.
+> **Estado da documentação — 12/12/2026.** O site usa a aplicação da raiz (`index.html` + `assets/`). A migração React/TypeScript em [`app/`](app/README.md) é separada e ainda não substitui o produto publicado. A versão atual do código é **3.0.1**, em preparação; a tag e os novos artefatos ainda não foram publicados. A distribuição Windows **3.0.0**, anterior às correções atuais, está na [release v3.0.0](https://github.com/misaeldasilva123ms96-commits/CentralPDF_Web_Local/releases/tag/v3.0.0), com pacote completo, checksums e proveniência do build. Baixe o ZIP e extraia todo o conteúdo; o executável separado precisa dos arquivos do pacote. O executável da 3.0.0 usa Go 1.26.10 e é sinalizado por GO-2026-6859; a 3.0.1 inclui o servidor recompilado com Go 1.26.12. Consulte o [histórico](CHANGELOG.md) e confira a versão de instalações antigas antes de comparar as distribuições.
 
 **Nesta página:** [Começar](#começar) · [Editor](#editor-pdf) · [Ferramentas](#as-34-ferramentas) · [Projetos](#projetos-e-continuidade) · [Privacidade](#privacidade-e-diagnósticos) · [Suporte](#solução-de-problemas) · [Desenvolvimento](#desenvolvimento)
 
@@ -159,7 +159,7 @@ Os dados locais dependem do perfil e da origem — inclusive a porta no uso loca
 - **Documentos:** processamento no dispositivo; servidor Go limitado a `127.0.0.1`, sem rota de upload.
 - **Motores:** versões fixas e verificação SHA-256 na preparação offline. Carregar recursos do site ou de fornecedores é diferente de enviar documentos.
 - **Logs locais:** até 250 registros únicos, com repetições agrupadas, no navegador atual. É possível buscar, copiar, baixar e limpar em **Qualidade / Autodiagnóstico**. Revise o arquivo antes de compartilhá-lo: ele pode conter nomes e mensagens técnicas.
-- **Erros no Sentry:** envio automático ativado por padrão, com opção de desativar em cada navegador e preservação de desativações anteriores. Envia categorias e metadados técnicos limitados, sem PDFs, imagens, textos digitados, nomes de arquivos ou histórico local. O serviço receptor observa metadados normais da conexão, como IP e cabeçalhos.
+- **Erros no Sentry:** envio desativado por padrão, com opção de desativar em cada navegador e preservação de desativações anteriores. Envia categorias e metadados técnicos limitados, sem PDFs, imagens, textos digitados, nomes de arquivos ou histórico local. O serviço receptor observa metadados normais da conexão, como IP e cabeçalhos.
 - **Desempenho opcional:** uma autorização adicional permite amostrar 10% das execuções das 34 ferramentas, com duração e resultado. Até 10 traces por carga da página; sem nomes, documentos ou captura automática de navegação.
 - **Consulta central:** disponível ao responsável no painel privado do Sentry; não representa todos os usuários nem todas as falhas. Limpar logs locais não apaga eventos já recebidos pelo serviço.
 
@@ -225,12 +225,15 @@ Estas são **versões adotadas no repositório**, não uma afirmação sobre a �
 | Componente | Referência atual |
 | --- | --- |
 | Produto e pacote React | `3.0.1`; distribuições podem apontar para commits diferentes |
-| PDF.js | Site/pacotes locais: `6.2.108`, legacy ESM com Worker, fontes, CMaps e WASM; interface React em `/app`: `6.4.299` |
+| PDF.js | Site/pacotes locais: `6.5.438`, legacy ESM com Worker, fontes, CMaps e WASM; interface React em `/app`: `6.5.438` |
+| Motores locais | QPDF WASM `0.3.1` (site), Office `2.7.2` |
 | pdf-lib | `1.17.1` |
 | Tesseract.js / core | `7.0.0`, com idiomas português e inglês na preparação offline |
 | Go | CI e compilação reproduzível em `1.26.12`; `go.mod` declara `1.23` |
 | Node.js / Python | CI em Node.js `22` e Python `3.12` |
-| Migração da interface | React `19`, TypeScript `5`, Vite `7` |
+| Migração da interface | React `19.3.1`, TypeScript `7.0.2`, Vite `8.3.8` |
+| Testes React (app) | Vitest `5.0.5`, jsdom `31.0.1`, Jest DOM `8.0.0`, user-event `14.6.14` |
+| Admin | Vite `8.3.5`, TypeScript `7.0.2`, Vitest `5.0.5` |
 
 A CI valida as duas interfaces e o executável. O workflow Pages monta o site da raiz; publica em eventos elegíveis da `main`, e não em pull requests. Releases Windows são geradas por um fluxo próprio baseado em tags. [Arquitetura e distribuição](docs/reference/ESTRUTURA_DO_PROJETO.md).
 
