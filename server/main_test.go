@@ -10,11 +10,11 @@ import (
 )
 
 func TestPdfOpenAccessWorkerPolicy(t *testing.T) {
-	for _, path := range []string{"/", "/assets/js/app.js", "/assets/js/pdf-open-access-worker.js?v=1"} {
+	for _, path := range []string{"/", "/assets/js/app.js", "/assets/js/pdf-open-access-worker.js?v=1", "/vendor/tesseract/worker.min.js?v=1", "/vendor/tesseract/tesseract.min.js", "/vendor/tesseract/worker.min.js.bak"} {
 		response := httptest.NewRecorder()
 		newHandler(t.TempDir()).ServeHTTP(response, httptest.NewRequest(http.MethodGet, path, nil))
 		policy := response.Header().Get("Content-Security-Policy")
-		worker := strings.HasPrefix(path, "/assets/js/pdf-open-access-worker.js")
+		worker := path == "/assets/js/pdf-open-access-worker.js?v=1" || path == "/vendor/tesseract/worker.min.js?v=1"
 		if strings.Contains(policy, "'wasm-unsafe-eval'") != worker {
 			t.Errorf("unexpected WASM policy for %s: %s", path, policy)
 		}
