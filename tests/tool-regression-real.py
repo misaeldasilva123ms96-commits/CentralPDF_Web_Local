@@ -18,7 +18,7 @@ setup=r'''async()=>{
  const png=await new Promise(r=>canvas.toBlob(r,'image/png'));const image=new File([png],'Imagem São Paulo.png',{type:'image/png'});
  const d=await PDFLib.PDFDocument.create();const im=await d.embedPng(await png.arrayBuffer());d.addPage([600,300]).drawImage(im,{x:0,y:0,width:600,height:300});
  const form=await PDFLib.PDFDocument.create();const p=form.addPage([420,595]);const f=form.getForm().createTextField('nome');f.setText('Pessoa Teste');f.addToPage(p,{x:30,y:300,width:180,height:30});
- window.auditFixtures={pdf:await make(3,'Contrato João.pdf'),second:await make(2,'Anexo São Paulo.pdf'),image,scan:new File([await d.save()],'Digitalização.pdf',{type:'application/pdf'}),form:new File([await form.save()],'Formulário.pdf',{type:'application/pdf'}),docx:new File([await CentralPDFConversions.buildDocx({title:'Teste',pages:[{text:'CONTRATO TESTE DOCUMENTO'}]})],'Documento.docx',{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'})};
+ window.auditFixtures={pdf:await make(3,'Contrato João.pdf'),second:await make(2,'Anexo São Paulo.pdf'),image,scan:new File([await d.save()],'Digitalização.pdf',{type:'application/pdf'}),form:new File([await form.save()],'Formulário.pdf',{type:'application/pdf'}),docx:new File([await CentralPDFConversions.buildDocx({title:'Teste',mode:'text',pages:[{pageNumber:1,text:'CONTRATO TESTE DOCUMENTO'}]})],'Documento.docx',{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'})};
  window.auditOutputs=[];addEventListener('centralpdf-result',e=>auditOutputs.push(e.detail));
  HTMLAnchorElement.prototype.click=function(){};
  window.auditDataUrl=canvas.toDataURL();
@@ -57,7 +57,18 @@ run=r'''async(tool)=>{
     const pixels=canvas.getContext('2d').getImageData(35,82,160,9).data;let black=0;for(let i=0;i<pixels.length;i+=4)if(pixels[i]<30&&pixels[i+1]<30&&pixels[i+2]<30)black++;
     validation.blackCoverage=black/(160*9);validation.redactedAreas=CentralPDFRedaction.getLast().pages.reduce((n,p)=>n+p.areas,0);
    }await task.destroy();}
-  }else if(/\.(zip|docx|xlsx|pptx)$/i.test(o.filename)){const z=await JSZip.loadAsync(bytes);validation={entries:Object.keys(z.files)};for(const name of Object.keys(z.files).filter(n=>n.endsWith('.pdf'))){const b=await z.file(name).async('uint8array');const p=await PDFLib.PDFDocument.load(b);validation[name]={pages:p.getPageCount(),bytes:b.length};}}
+  }else if(/\.(zip|docx|xlsx|pptx)$/i.test(o.filename)){const z=await JSZip.loadAsync(bytes,{checkCRC32:true});validation={entries:Object.keys(z.files)};
+   const files=Object.values(z.files).filter(entry=>!entry.dir);
+   if(!files.length)throw new Error('Empty archive');
+   for(const entry of files){
+    if(/\.json$/i.test(entry.name))JSON.parse(await entry.async('text'));
+    if(/\.(jpg|png|jpeg)$/i.test(entry.name)){
+     const bitmap=await createImageBitmap(await entry.async('blob'));
+     if(!bitmap.width||!bitmap.height)throw new Error('Invalid image dimensions');
+     bitmap.close();
+    }
+   }
+   for(const name of Object.keys(z.files).filter(n=>n.endsWith('.pdf'))){const b=await z.file(name).async('uint8array');const p=await PDFLib.PDFDocument.load(b);validation[name]={pages:p.getPageCount(),bytes:b.length};}}
   else if(/\.(png|jpg|jpeg|webp)$/i.test(o.filename)){const bitmap=await createImageBitmap(o.blob);validation={width:bitmap.width,height:bitmap.height};bitmap.close();}
   else {const text=await o.blob.text();validation={text:text.slice(0,500)};if(/\.json$/i.test(o.filename))JSON.parse(text);}
   const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))).map(x=>x.toString(16).padStart(2,'0')).join('');
@@ -65,6 +76,12 @@ run=r'''async(tool)=>{
  }
  const problem=[];if(!outputs.length)problem.push('No exported outputs');
  for(const o of outputs){if(o.size<=0)problem.push('Empty output');}
+ const first=outputs[0]?.validation;
+ if(tool==='documentsToPdf'&&!first?.text?.includes('CONTRATO TESTE DOCUMENTO'))problem.push('DOCX text missing');
+ if(tool==='formBuilder'&&!first?.fields?.includes('audit_name'))problem.push('Missing form field');
+ if(tool==='rotate'&&first?.rotations?.join(',')!=='90,90,90')problem.push('Wrong rotations');
+ if(tool==='watermark'&&!first?.text?.includes('AUDITORIA'))problem.push('Missing watermark');
+ if(tool==='protect'&&!(first?.encrypted&&first.authenticated&&first.pages===3))problem.push('Protection not verified');
  if(tool==='merge'&&outputs[0]?.validation.pages!==5)problem.push('Merged output lost pages');
  if(tool==='extract'&&outputs[0]?.validation.pages!==2)problem.push('Wrong extracted page count');
  if(tool==='ocr'&&!outputs.some(o=>/CONTRATO/.test(o.validation.text||'')&&/1250/.test(o.validation.text||'')))problem.push('Real OCR did not recognize expected text');
@@ -86,10 +103,23 @@ try:
     assert 'authorization' not in route.request.headers
     usage.extend(payload['events'])
    route.fulfill(status=200,content_type='application/json',body='{"accepted":true}',headers={'Access-Control-Allow-Origin':f'http://127.0.0.1:{server.server_port}','Access-Control-Allow-Methods':'POST,OPTIONS','Access-Control-Allow-Headers':'content-type'})
+  page.route('https://**/*',lambda route:route.abort())
   page.route(usage_url,receive_usage)
   page.add_init_script("localStorage.setItem('centralpdf-usage-consent-v1','true');window.__centralPdfTestLocalReceiver="+json.dumps(usage_url))
   page.goto(f'http://127.0.0.1:{server.server_port}/');page.wait_for_function('window.PDFLib && window.pdfjsLib && window.CentralPDFApp');page.evaluate(setup)
   tools=page.evaluate('Object.keys(CentralPDFApp.getToolCatalog())');tools.remove('unlock');tools.insert(tools.index('protect')+1,'unlock')
+  # Validate the common input guard on every route before loading fixtures.
+  rejected=page.evaluate("""async tools=>{
+    const rejected=[];
+    for(const tool of tools){
+      CentralPDFApp.selectTool(tool);
+      if(CentralPDFApp.getActiveTool()!==tool||CentralPDFApp.getFiles().length)throw new Error(tool);
+      const result=await CentralPDFApp.processCurrentTool();
+      if(result.ok===false&&result.error?.message==='Selecione pelo menos um arquivo.'&&!auditOutputs.length)rejected.push(tool);
+    }
+    return rejected;
+  }""",tools)
+  assert rejected==tools,rejected
   for tool in tools:
    try:row=page.evaluate(run,tool)
    except Exception as e:row={'tool':tool,'ok':False,'error':str(e)[:1000]}
@@ -124,7 +154,7 @@ try:
   assert any(e['tool']=='split' and e['result']=='completed' for e in usage),'Split result not recorded'
   assert any(e['tool']=='merge' and e['result']=='failed' for e in usage),'Controlled failure not recorded'
   assert all(set(e)=={'id','tool','result'} for e in usage),'Unexpected usage field'
-  args.report.write_text(json.dumps({'results':rows,'pageErrors':errors,'edgeCases':edges,'usageTools':sorted(set(e['tool'] for e in usage))},ensure_ascii=False,indent=2))
+  args.report.write_text(json.dumps({'results':rows,'pageErrors':errors,'emptyInputRejected':rejected,'edgeCases':edges,'usageTools':sorted(set(e['tool'] for e in usage))},ensure_ascii=False,indent=2))
   b.close()
 finally:server.shutdown()
 assert len(rows)==34, len(rows)

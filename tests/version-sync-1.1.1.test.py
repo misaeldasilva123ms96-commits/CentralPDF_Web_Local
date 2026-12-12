@@ -30,7 +30,7 @@ assert "const APP_VERSION = '3.0.1';" in foundation
 assert "const APP_VERSION = '3.0.1';" in engine_loader
 assert "const VERSION = '3.0.1';" in quality
 assert 'Central PDF 3.0.1' in manifest
-assert "centralpdf-v3.0.1-pages-63" in service_worker
+assert "centralpdf-v3.0.1-pages-64" in service_worker
 assert '"version":"3.0.1"' in server
 assert readme.startswith('# Central PDF 3.0.1\n')
 print('version-sync-3.0.1: passed')

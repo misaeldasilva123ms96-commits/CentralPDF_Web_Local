@@ -98,6 +98,8 @@
     for (const options of configs) {
       try {
         const worker = await window.Tesseract.createWorker(langs, window.Tesseract.OEM?.LSTM_ONLY ?? 1, {
+          // Same-origin workers get their own restrictive CSP from the local server.
+          workerBlobURL: options.source !== 'local' || location.protocol === 'file:',
           workerPath: options.workerPath,
           corePath: options.corePath,
           langPath: options.langPath,

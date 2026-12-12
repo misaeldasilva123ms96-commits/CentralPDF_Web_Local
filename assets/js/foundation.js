@@ -362,7 +362,7 @@
       foundation.recoveryNotice = '';
       renderRecoverySlot();
     } catch (error) {
-      const message = String(error.message || error);
+      const message = String(error?.message || error || 'Armazenamento local indisponível. Salve o projeto manualmente.');
       if (foundation.recoveryNotice !== message) console.warn('Recuperação automática não salva:', message);
       foundation.recoveryNotice = message;
       setProjectStatus(`Recuperação automática não atualizada. ${message}${foundation.recoveryRecord ? ' O último salvamento disponível foi preservado.' : ''}`, 'warning');
@@ -411,7 +411,22 @@
       request.onerror = () => reject(request.error);
     });
   }
-  async function idbPut(value) { const db = await openDb(); return new Promise((resolve, reject) => { const tx = db.transaction(STORE, 'readwrite'); tx.objectStore(STORE).put(value); tx.oncomplete = resolve; tx.onerror = () => reject(tx.error); }); }
+  async function idbPut(value) {
+    const db = await openDb();
+    try {
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE, 'readwrite');
+        // WebKit can fire an error before the transaction exposes tx.error.
+        const failed = event => reject(event.target?.error || tx.error ||
+          new Error('Armazenamento local indisponível. Salve o projeto manualmente.'));
+        tx.onabort = tx.onerror = failed;
+        tx.oncomplete = resolve;
+        tx.objectStore(STORE).put(value);
+      });
+    } finally {
+      db.close();
+    }
+  }
   async function idbGet(key) { const db = await openDb(); return new Promise((resolve, reject) => { const request = db.transaction(STORE, 'readonly').objectStore(STORE).get(key); request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); }); }
   async function idbDelete(key) { const db = await openDb(); return new Promise((resolve, reject) => { const tx = db.transaction(STORE, 'readwrite'); tx.objectStore(STORE).delete(key); tx.oncomplete = resolve; tx.onerror = () => reject(tx.error); }); }
 

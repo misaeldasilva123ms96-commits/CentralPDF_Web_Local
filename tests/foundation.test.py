@@ -90,6 +90,14 @@ with tempfile.TemporaryDirectory() as temp_dir:
         page.locator('#foundationQueueButton').click()
         assert page.locator('.foundation-task.completed').count() >= 1
 
+        # A failed storage operation must not reject the background job or
+        # claim that an unsaved recovery is available.
+        page.evaluate("""() => {
+          CentralPDFApp.getRecoverySummary = () => ({toolTitle:'Storage unavailable',fileCount:1});
+          indexedDB.open = () => { throw null; };
+          CentralPDFFoundation.scheduleRecovery();
+        }""")
+        page.wait_for_function("document.querySelector('#foundationProjectStatus').textContent.includes('Salve o projeto manualmente')", timeout=15000)
         assert not errors, errors
         print('foundation-0.15: passed')
         browser.close()

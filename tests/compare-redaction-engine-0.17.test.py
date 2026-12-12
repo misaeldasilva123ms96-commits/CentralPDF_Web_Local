@@ -24,8 +24,9 @@ with sync_playwright() as p:
  result=page.evaluate('''async()=>{const a=new File([new Uint8Array([1])],'original.pdf',{type:'application/pdf'}),b=new File([new Uint8Array([2])],'revisado.pdf',{type:'application/pdf'});const r=await CentralPDFCompare.process({files:[a,b],progress:()=>{},cancelled:()=>false});return {message:r.message,size:r.outputs[0].blob.size};}''')
  assert '1 de 2' in result['message'],result
  assert result['size']>20,result
- page.evaluate('''async()=>{const f=new File([new Uint8Array([1,2,3])],'sigiloso.pdf',{type:'application/pdf',lastModified:1});window.CentralPDFApp.getFiles=()=>[f];await CentralPDFRedaction.mount();await CentralPDFRedaction.updatePlan([f]);}''')
- page.wait_for_timeout(100)
+ page.evaluate('''async()=>{const f=new File([new Uint8Array([1,2,3])],'sigiloso.pdf',{type:'application/pdf',lastModified:1});window.CentralPDFApp.getFiles=()=>[f];CentralPDFRedaction.mount();await CentralPDFRedaction.updatePlan([f]);}''')
+ assert page.locator('#redactPageLabel').inner_text()=='1 / 2'
+ assert page.locator('#redactionFind').is_enabled()
  box=page.locator('#redactOverlay').bounding_box();assert box
  page.mouse.move(box['x']+40,box['y']+40);page.mouse.down();page.mouse.move(box['x']+150,box['y']+100);page.mouse.up()
  assert '1 área' in page.locator('#redactionSummary').inner_text()
@@ -33,6 +34,17 @@ with sync_playwright() as p:
  assert '1 área' in rr['message'],rr
  assert rr['n']==2 and rr['pdf']>0,rr
  assert '"reconstructed": true' in rr['report'],rr
+ page.evaluate('''() => {
+   for(const id of ['redactionFind','redactionClearAll']){
+     const node=document.getElementById(id);node.replaceWith(node.cloneNode(true));
+   }
+   CentralPDFRedaction.mount();
+ }''')
+ page.locator('#redactionClearAll').click()
+ assert '0 área' in page.locator('#redactionSummary').inner_text()
+ page.locator('#redactionSearch').fill('Valor')
+ page.locator('#redactionFind').click()
+ page.wait_for_function("document.querySelector('#redactionSummary').textContent.includes('2 área')")
  assert not errors,errors
  print('compare-redaction-engine-0.17: passed')
  b.close()

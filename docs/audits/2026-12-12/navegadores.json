@@ -1,0 +1,416 @@
+{
+  "chromium": {
+    "organize": {
+      "size": 1525,
+      "sha256": "1348fc310e8df97d11ceba112b614556fde24a938b6ea18f12625284abf3df4e"
+    },
+    "editPdf": {
+      "size": 29264,
+      "sha256": "373daeab5c644505cd088c1a8c8010515a6fc2b9c644d54c0a3e99eb5efa57ab"
+    },
+    "merge": {
+      "size": 2081,
+      "sha256": "b94ffb7679317c7226926f54661a569cbe4a5343ddaf011c870a10475fd42c6f"
+    },
+    "split": {
+      "size": 3029,
+      "sha256": "cc8abb3817301e732d7125f378070317feb9ec9986cabc7a53d756e9ba44f294"
+    },
+    "extract": {
+      "size": 1235,
+      "sha256": "962595906624a32ebdd3f9402980b9250a8a000ef13b9fef1aac5e36288f38e1"
+    },
+    "rotate": {
+      "size": 1534,
+      "sha256": "974cd18d6c4fd32b2836ccf474aa77f85d01ee08fffb2a0797d199473c8aecef"
+    },
+    "watermark": {
+      "size": 2523,
+      "sha256": "602765ec62891267be01fda5aed58a54ec742ba733bfb23ac90475347db4c51d"
+    },
+    "pageNumbers": {
+      "size": 2238,
+      "sha256": "a8a76462bbece69865901c7b8ac5d0423f6b4bb4d3b4d63e84a342b7f6044f26"
+    },
+    "imagesToPdf": {
+      "size": 28273,
+      "sha256": "58ed4a10004c6f0eb56a70b52ad073bed59d4d9b434f1e5b51991f55252b6fbe"
+    },
+    "imageConvert": {
+      "size": 44154,
+      "sha256": "7cfd9700f6ba6c56b9242dce27123ec1b3c4995b368733b6f1e114ac298de19b"
+    },
+    "compress": {
+      "size": 16045,
+      "sha256": "50d724750a90242b112b60628283cd000ab15238655b336e131e6eaa0373c338"
+    },
+    "pdfToImage": {
+      "size": 63652,
+      "sha256": "83ff23338efe7e97bbf59fdacb41f7654ba1fe4ec5bb7ea8e83f8673e490fb10"
+    },
+    "crop": {
+      "size": 1539,
+      "sha256": "a3e5a8321865ecaf84e14b9a0dabd91450824dd93f0e194d176b48587ce1a848"
+    },
+    "metadata": {
+      "size": 1462,
+      "sha256": "f5fe25b00d960f15828e24557ef1e38f64dc2db86954a5bf1f2361a331c2dc4a"
+    },
+    "normalize": {
+      "size": 1524,
+      "sha256": "fbfe658be559358c4c6c03ab611b7c3c0cd2b3967f870fb0523d00cbb367d58c"
+    },
+    "pdfToText": {
+      "size": 263,
+      "sha256": "af81aba839d2023dfda3129327bd3aa7b5a13b71626da5a05d5593c116996281"
+    },
+    "ocr": {
+      "size": 65888,
+      "sha256": "16cd1daead12b1906a1a86954939007da75a972c027aadd44238ccf576a05e15"
+    },
+    "compare": {
+      "size": 103691,
+      "sha256": "eedcff808604699507bcf309df6ce22ce567b823c77c3555e55fea6575ed01b8"
+    },
+    "redact": {
+      "size": 73479,
+      "sha256": "abad32d4b82d9a48935bf64799fd336ba653fedc1ac7aaf199b2a92d76c6ae2c"
+    },
+    "formBuilder": {
+      "size": 2803,
+      "sha256": "9d1dcaee6dfe54f4a8b901dabd4185efbc0b5151ec24ecd7334be477a5c22b53"
+    },
+    "signPdf": {
+      "size": 29443,
+      "sha256": "9a5a3887fc29e33810804498ee60f71e4aa7b195165fb099ad8f15121853dbd6"
+    },
+    "pdfToOffice": {
+      "size": 136592,
+      "sha256": "a976a8fe753445fd634783ed934363d7e4c148305482f1277942eb8aee4ed42a"
+    },
+    "documentsToPdf": {
+      "size": 1033,
+      "sha256": "70295c8c1673963ee894fc6f168b047a254e4b84788cedbbeaf6367ff1d04d13"
+    },
+    "extractImages": {
+      "size": 43620,
+      "sha256": "17d179a448ed4ddac0c987cfb9951b68f098adec2127172667eb45acdb83e86d"
+    },
+    "archivePdf": {
+      "size": 2679,
+      "sha256": "dae84a812daf718a2cc2110b534899bc927506961de8882ed91c6b663b182386"
+    },
+    "documentAssistant": {
+      "size": 2543,
+      "sha256": "74ef0fced857c2b21b294b5c85a2f20bfd6269e0f752976d9839909f45d633e2"
+    },
+    "structuredExtraction": {
+      "size": 1720,
+      "sha256": "0bc20f4a25be5f220c9b35e65d88820f4e3b8d33ace6e51f5e41095726adce65"
+    },
+    "documentAudit": {
+      "size": 2374,
+      "sha256": "e8d2278cfe230f7f141a4fe02c376220c7e3f15845f86fe97a05e07c21adaa2a"
+    },
+    "classifyRename": {
+      "size": 3632,
+      "sha256": "fdf7f8a5e178e34c5baec1aaa0e1677bc8bdd748bdcce30ad712f60adf866141"
+    },
+    "protect": {
+      "size": 3609,
+      "sha256": "d53feacf42761734de0f56f31f28f3c37cbcc5587acfdc8e39f1cae52cd33a08"
+    },
+    "unlock": {
+      "size": 2706,
+      "sha256": "617fd58e5badc8fb4a14c55528807d8548ad7007606d72696d101494e12e32ca"
+    },
+    "diagnose": {
+      "size": 988,
+      "sha256": "5bf10b308a13cd3c5fd2ba02d9ef03bf09a8b197c92cd07785ff824cb38cd305"
+    },
+    "repairAdvanced": {
+      "size": 1524,
+      "sha256": "fbfe658be559358c4c6c03ab611b7c3c0cd2b3967f870fb0523d00cbb367d58c"
+    },
+    "flattenForms": {
+      "size": 1625,
+      "sha256": "54a3bd7f3fd089835b79ab458b80617e10ad1053a434de5107c38056fb7178dd"
+    }
+  },
+  "firefox": {
+    "organize": {
+      "size": 1525,
+      "sha256": "5421fdb4077b336dc20cfac8474c876b0373b18c55f31f909fe8fdfd8667744b"
+    },
+    "editPdf": {
+      "size": 30791,
+      "sha256": "e0f55c95c1831a01a38347f4e97b05a918eea725385b4b967f6871a820a321f1"
+    },
+    "merge": {
+      "size": 2081,
+      "sha256": "3a9dbd423b2065d29aae04d9d69fa68293b08eb62525226611e3ded1c47c8ccf"
+    },
+    "split": {
+      "size": 3028,
+      "sha256": "850bdc50402e4b878acb045ed9da1cb668ff6567b76a36d6cdc3d28882d0639a"
+    },
+    "extract": {
+      "size": 1235,
+      "sha256": "9fa78fbfa52ceb903f6e98e4d17e1cababa1fe7c2fd41cf10730fe439ac9f806"
+    },
+    "rotate": {
+      "size": 1532,
+      "sha256": "5fe5b6a76b76e0a2cdbf7cd29c216c24a639ad5445d1bc48e886289be7717138"
+    },
+    "watermark": {
+      "size": 2522,
+      "sha256": "4df2eba9b06c028b51394fa74621cf9748cf5e35408ddc2ee9453e1896c77327"
+    },
+    "pageNumbers": {
+      "size": 2238,
+      "sha256": "8c163688b34b1af5f9fbde2fa81f1464d70b878789554b01aad26f69e1c97205"
+    },
+    "imagesToPdf": {
+      "size": 29800,
+      "sha256": "d5522fac77d13825e52df57d4df42ab1b7cf8cfc58e781c568d2165906b65086"
+    },
+    "imageConvert": {
+      "size": 50562,
+      "sha256": "2cc09a4cce107cf8cc384ca8048aa68ef4a86664ffb8cdea4bf8d45520546524"
+    },
+    "compress": {
+      "size": 15992,
+      "sha256": "79fb0bd4d6d24b4788fa3be5ef4c419307ccd41e83118ae6412f03553a4b66a9"
+    },
+    "pdfToImage": {
+      "size": 96640,
+      "sha256": "50f5b3e7ccbcfd7defd3f6a3f3c6ea392f2bc91d37761a46e4db5dbc5b56f4b6"
+    },
+    "crop": {
+      "size": 1539,
+      "sha256": "38d3304ec836b9226ef95ce1656a4e457fae0682ed664d7491306a746f2a6e22"
+    },
+    "metadata": {
+      "size": 1462,
+      "sha256": "4c4007f976f1628fe79d0f1756f37a3ca59cce735316f5c91538de8065189a0b"
+    },
+    "normalize": {
+      "size": 1524,
+      "sha256": "94edb0c47d6687a697a1e9113b7e032c2b1a436f88a52d75c60f748d0a99bc9e"
+    },
+    "pdfToText": {
+      "size": 263,
+      "sha256": "af81aba839d2023dfda3129327bd3aa7b5a13b71626da5a05d5593c116996281"
+    },
+    "ocr": {
+      "size": 65086,
+      "sha256": "35db2c67fa258a33cacc3fd7b6b2f2df6869e007d45a9c9cdf32a2c2dcd410a2"
+    },
+    "compare": {
+      "size": 73758,
+      "sha256": "0e5408874c5ed7f77b960c70f6cd6c81029eac7cef05938465b5c20a422caee4"
+    },
+    "redact": {
+      "size": 173840,
+      "sha256": "e329ec3caba6ca278be5ffde291ea0aa9fbaaf97c2e55eb9384477e9901e66ff"
+    },
+    "formBuilder": {
+      "size": 2802,
+      "sha256": "1c8e7d573280c762216bab369f802832243acbc7bfec22fa28a14909f5b450d9"
+    },
+    "signPdf": {
+      "size": 30969,
+      "sha256": "86b9a11e77d1648d40220c8d2937234609ac2e4561fbae5221c63869dc025be5"
+    },
+    "pdfToOffice": {
+      "size": 66326,
+      "sha256": "7227160711bd1d7784360dac37909b73c6b462a2e9d4ca4d506e8caf6f120c74"
+    },
+    "documentsToPdf": {
+      "size": 1033,
+      "sha256": "89150fafe9005922314c683a01ade949c40a7eb01772d99a669b49fd899c964c"
+    },
+    "extractImages": {
+      "size": 33383,
+      "sha256": "d3f38057be2b6b88914329a78a46d736f3d852fc680526403f1b09833140cc9d"
+    },
+    "archivePdf": {
+      "size": 2679,
+      "sha256": "5925224322c722b537109bc69e860312524f53419f9a0a2473e48b79edb15716"
+    },
+    "documentAssistant": {
+      "size": 2542,
+      "sha256": "68a65d1c5a6fc5970d8b78464eaceb8c2a4f8e9056bbcce81e3b73f3e2da22f8"
+    },
+    "structuredExtraction": {
+      "size": 1720,
+      "sha256": "5713b25fa5b735f765e576f1dabed3511ae6d92710fe473dedb35045e274b73c"
+    },
+    "documentAudit": {
+      "size": 2373,
+      "sha256": "fe143874f47e8803447cdf4c45e928a2504bda4a753642d2bd1f072edeb8dc36"
+    },
+    "classifyRename": {
+      "size": 3632,
+      "sha256": "66ec38d2a1e481d3b56ecd7b3df62b86dbb9c14aebda3d3c5640068fc7a31e89"
+    },
+    "protect": {
+      "size": 3609,
+      "sha256": "ff68716d30edeec059a6367511374b65e4dfff69735bb13cd3814dd5d1b7f35e"
+    },
+    "unlock": {
+      "size": 2706,
+      "sha256": "8f9a13d684ea1ade9af90ed0a2865fcd06f63eb4d49f6a634c4de4958c68647b"
+    },
+    "diagnose": {
+      "size": 988,
+      "sha256": "0952b77e4de94e1af5a543ba2071f84209d430508c07b5f0ffbb1581b437a8f0"
+    },
+    "repairAdvanced": {
+      "size": 1524,
+      "sha256": "94edb0c47d6687a697a1e9113b7e032c2b1a436f88a52d75c60f748d0a99bc9e"
+    },
+    "flattenForms": {
+      "size": 1625,
+      "sha256": "662e659ffaffb2752480e7cc2dcf90b5f072c2db6d193e02777385377b5c5096"
+    }
+  },
+  "webkit": {
+    "organize": {
+      "size": 1525,
+      "sha256": "49cebe412cbecc4b578f3958898834aa1773263f50df2c6a5ac7747102de3b71"
+    },
+    "editPdf": {
+      "size": 30125,
+      "sha256": "959d5d081dc51c8489d7606e5982a0cb5ecd340962a5c3c2c83ae81a41968fce"
+    },
+    "merge": {
+      "size": 2081,
+      "sha256": "c2f6db30819ad5e92d068515d2c4541303c4cf7d88f2a388e7bd4d64a8dadd6a"
+    },
+    "split": {
+      "size": 3029,
+      "sha256": "0f566e5db07f1f288c8b5ecaed1c704708d3d22880d6483e749447686403bc10"
+    },
+    "extract": {
+      "size": 1235,
+      "sha256": "7f2a1f0c4e0390339cf379d679725e14144de60755ffa4c0872248f51307567b"
+    },
+    "rotate": {
+      "size": 1533,
+      "sha256": "7392372509651f6b5510d2e805c38f4f44e0dcf82b8ff4bb86d093f34706764b"
+    },
+    "watermark": {
+      "size": 2522,
+      "sha256": "d02faa6bf3cab2344d315c15c3b3d82d0ec6ceb3cfc2d3d79c11516c700d9db7"
+    },
+    "pageNumbers": {
+      "size": 2238,
+      "sha256": "20ee430d8f304abc4e993f7247f138925b813c50ce0afed240965d0be01de539"
+    },
+    "imagesToPdf": {
+      "size": 29133,
+      "sha256": "4d0312ead504137bb1b88a5de262dc24032e5021b377eba0efa8c9194097a41e"
+    },
+    "imageConvert": {
+      "size": 43452,
+      "sha256": "c47c934bc04d61aa4269f159db65f40196f7a2515444487880d4283e058091e4"
+    },
+    "compress": {
+      "size": 15697,
+      "sha256": "1becb767e4ea5ed9394db26221121ebd6e93bd8a0f7adfc56267d2f9bd77bfff"
+    },
+    "pdfToImage": {
+      "size": 67735,
+      "sha256": "eeb5abfa7cc8fc7fc7e2bc80a9466d42fe61a9847b1fdc481470dd5d6e256e19"
+    },
+    "crop": {
+      "size": 1539,
+      "sha256": "d9ede6eef751ee071385b85173efa0ecb6159b61dc0a0587d8a49ab735a43a07"
+    },
+    "metadata": {
+      "size": 1462,
+      "sha256": "47cf5c903a19ad87e2def959299788db27639a91f17472b8b7a1e4a8941b122e"
+    },
+    "normalize": {
+      "size": 1523,
+      "sha256": "861bc8481919ed85525ba9f3b4f82e84725bf547c09dd040d13bee7dbcd1018a"
+    },
+    "pdfToText": {
+      "size": 263,
+      "sha256": "af81aba839d2023dfda3129327bd3aa7b5a13b71626da5a05d5593c116996281"
+    },
+    "ocr": {
+      "size": 64517,
+      "sha256": "dfb9bf22cb77c7eea0a51f2ea1d3419eb6e98ff2a43124f7ec36df1d2285b760"
+    },
+    "compare": {
+      "size": 77783,
+      "sha256": "0ed6c1da632e2ea5d0733fff5a676abe837744060727d07ecbbb7a70633f32dd"
+    },
+    "redact": {
+      "size": 73938,
+      "sha256": "43b48cfdb55d8909957d0250f5f96b6f7fd71926bdb107c1117deebfef8143ad"
+    },
+    "formBuilder": {
+      "size": 2802,
+      "sha256": "1dced195472fb1a384b75323ff24adc7f48be7689eddf59e8b0007654d6a003d"
+    },
+    "signPdf": {
+      "size": 30301,
+      "sha256": "06c0eb568be522ed73624e98225d9b4435c9e4486d24fa35425348c2e39a9b0f"
+    },
+    "pdfToOffice": {
+      "size": 72247,
+      "sha256": "18f267a191d1364636ad54009b86146bfc7d777663f54ec1aeda6cb90375d3c7"
+    },
+    "documentsToPdf": {
+      "size": 1033,
+      "sha256": "16918faca5c5896165a619297b8cff260f4ad88e1a9f0f05b5d118570db94af9"
+    },
+    "extractImages": {
+      "size": 32928,
+      "sha256": "47133251c998c49a33d68afe0887c852c3ec9dd4f470a237cdd6e3126350c2f9"
+    },
+    "archivePdf": {
+      "size": 2678,
+      "sha256": "f92d7b2a05fc10d4aada200b3843560660d1fc8bab5e3fbfd2ae528a6966661e"
+    },
+    "documentAssistant": {
+      "size": 2541,
+      "sha256": "a2283e3f80dbcd2627cb766d3990b957ead0a2723e986b7d0789d4a686f711d4"
+    },
+    "structuredExtraction": {
+      "size": 1718,
+      "sha256": "0c107c2c5a2f8f3d04593a5301d3ccb12ae1f51c2b67afef69cba1042fe22d5b"
+    },
+    "documentAudit": {
+      "size": 2374,
+      "sha256": "200fb003b25ffd6136b963a81f220e597dde12f7f5c152176a0ad7246c3adb39"
+    },
+    "classifyRename": {
+      "size": 3633,
+      "sha256": "c7ea28b1b6ac5ad3567bece1c65ed1c9b2e76285842b466812b62796afa2385f"
+    },
+    "protect": {
+      "size": 3609,
+      "sha256": "2558086e22fb4333c51f4b80793ccb14113dd3c93cd9dd9da77ebbb914e42c16"
+    },
+    "unlock": {
+      "size": 2706,
+      "sha256": "6458f93f6266321586b2f6a19557420d7d2749401029dfeeb30ae90933b54b68"
+    },
+    "diagnose": {
+      "size": 988,
+      "sha256": "2eb8929a790ef0b32e758fe3ae2082137f7e0e11886aa2c74fc0a2de8c3e3c5c"
+    },
+    "repairAdvanced": {
+      "size": 1523,
+      "sha256": "861bc8481919ed85525ba9f3b4f82e84725bf547c09dd040d13bee7dbcd1018a"
+    },
+    "flattenForms": {
+      "size": 1625,
+      "sha256": "42b8a6cfa563ad9c78e5376da0cff1ff5a7fecbffece0c973eec921e5a760283"
+    }
+  }
+}

@@ -28,8 +28,8 @@ function payload(call){
 (async()=>{
   // Automatic error sharing never opts a browser into performance tracing.
   const automatic=(saved=new Map())=>client(1,saved,true).api;
-  const defaultAuto=automatic();assert.equal(defaultAuto.getStatus().consent,true);assert.equal(defaultAuto.getStatus().tracingConsent,false);
-  assert.equal(defaultAuto.capture('console','SECRET_FILE.pdf'),true);
+  const defaultAuto=automatic();assert.equal(defaultAuto.getStatus().consent,false);assert.equal(defaultAuto.getStatus().tracingConsent,false);
+  assert.equal(defaultAuto.capture('console','SECRET_FILE.pdf'),false);
   const preferences=new Map();const optedOut=automatic(preferences);optedOut.setConsent(false);
   assert.equal(automatic(preferences).getStatus().consent,false,'explicit opt-out persists across reloads');
   const c=client();assert.equal(typeof c.api.startToolTrace,'function');

@@ -1,4 +1,4 @@
-# THIRD_PARTY_NOTICES — CentralPDF 2.0
+# THIRD_PARTY_NOTICES — CentralPDF 3.0.1
 
 Política de licenças e dependências do CentralPDF (ADR-0001, PR 2).
 
@@ -43,18 +43,25 @@ Dentro de `vendor/libpdf-core.LICENSES.txt`:
 | UTIF | 3.1.0 | MIT | `vendor/UTIF.js` | `e3e76115f49571e39624c3316a76b3c4c5b2c5ca518dfec4b66a9f7af8c6d059` |
 | heic2any | 0.0.4 | MIT | `vendor/heic2any.min.js` | `0963cfa50e9e1e7e6af929a40a81e3e898a673f1270eafa6917dd137e4968164` |
 
-## Dependências de build/teste (a introduzir na Fase 1)
+## Office local
+
+O preparador `scripts/prepare-office-engine.py` valida o SHA-512 do pacote
+`@matbee/libreoffice-converter` 2.7.2 (MPL-2.0). No ZIP, consulte
+`vendor/office/LICENSE.txt`, `MODIFICATIONS.txt` e `manifest.json`.
+O ajuste do pool de threads está registrado no preparador. [Fonte do motor](https://github.com/matbeedotcom/libreoffice-document-converter).
+
+## Dependências de build/teste da interface React
 
 | Pacote | Versão | Licença | Uso |
 | --- | --- | --- | --- |
-| React | 19.x | MIT | UI do 2.0 |
-| Vite | 7.x | MIT | Build estático |
-| TypeScript | 5.x | Apache-2.0 | Tipagem |
+| React | 19.x | MIT | UI em app/ |
+| Vite | 8.x | MIT | Build estático |
+| TypeScript | 7.x | Apache-2.0 | Tipagem |
 | Zustand | 5.x | MIT | Estado global |
-| Vitest | 3.x | MIT | Testes unitários |
+| Vitest | 5.x | MIT | Testes unitários |
 | Testing Library | 16.x | MIT | Testes de componentes |
 
-> As versões exatas serão fixadas no `app/package-lock.json` (PR 3) e este
+> As versões exatas estão no `app/package-lock.json` e este
 > documento deve ser atualizado com o SBOM gerado pelo lockfile.
 
 ## Referências de comportamento (sem código copiado)
@@ -69,7 +76,7 @@ Dentro de `vendor/libpdf-core.LICENSES.txt`:
 
 - `checksums.sha256` cobre os artefatos de distribuição.
 - `release-provenance.test.py` valida atestações (repositório existente).
-- A SBOM do 2.0 será gerada por release a partir do `package-lock.json` e deste
+- A SBOM será gerada por release a partir do `package-lock.json` e deste
   documento.
 
 ## QPDF for PDFs with an empty opening password

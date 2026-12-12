@@ -1,6 +1,6 @@
 # Diagnósticos compartilhados com Sentry
 
-[Documentação](README.md) · [Segurança](../SECURITY.md). Guia revisado em **29/10/2026**.
+[Documentação](README.md) · [Segurança](../SECURITY.md). Guia revisado em **12/12/2026**.
 
 Os logs da tela **Qualidade / Autodiagnóstico** pertencem ao navegador, perfil e
 origem atuais (`localStorage`). Um contador `xN` representa ocorrências repetidas,
@@ -8,7 +8,7 @@ não pessoas. Limpar essa lista não limpa dados de outros navegadores.
 
 Esta integração centraliza automaticamente **novas categorias técnicas de erros**
 no Sentry. O DSN público está configurado e o compartilhamento de erros começa
-**ativado por padrão**. Quem desativou explicitamente continua com o envio
+**desativado por padrão**. Quem desativou explicitamente continua com o envio
 bloqueado. O rastreamento de desempenho tem uma autorização separada, desativada
 por padrão. O processamento dos documentos continua no navegador; não existe
 painel público com os erros dos visitantes. O responsável consulta seu projeto
@@ -38,7 +38,6 @@ configuração de outro projeto e a verificação dos ajustes na conta Sentry.
      enabled: true,
      dsn: 'https://CHAVE_PUBLICA_32_HEX@o123.ingest.us.sentry.io/456',
      environment: 'production',
-     automaticErrors: true,
      tracesSampleRate: 0.1
    });
    ```
@@ -47,9 +46,7 @@ configuração de outro projeto e a verificação dos ajustes na conta Sentry.
    HTTPS e hosts `o<numero>.ingest.sentry.io`, `o<numero>.ingest.us.sentry.io` ou
    `o<numero>.ingest.de.sentry.io`, chave hexadecimal de 32 caracteres e projeto
    numérico. Instalações Sentry próprias precisam de revisão do validador e CSP.
-   `environment` aceita `production` ou `staging`. `automaticErrors: true` ativa
-   o envio de erros quando não há preferência salva; false/ausência mantém a
-   autorização manual. Nenhuma configuração sobrescreve uma desativação salva.
+   `environment` aceita `production` ou `staging`. O envio exige autorização manual. Nenhuma configuração sobrescreve uma desativação salva.
 5. Para entregar uma nova configuração aos navegadores existentes, atualize a
    revisão `?v=` do arquivo de configuração em **index.html e sw.js**, e incremente
    `CACHE_VERSION` em `sw.js` e as expectativas dos testes de cache. Faça a revisão
@@ -70,8 +67,8 @@ Para desativar toda a integração em novas cargas do app, publique `enabled: fa
 com a atualização de cache acima. Para revogar em um navegador, desmarque a opção;
 as outras abas da mesma origem recebem a mudança. As preferências são associadas à
 versão da política e ao host/projeto; uma preferência existente para outro destino
-permanece bloqueada até uma nova ativação. Sem preferência salva, os erros usam o
-padrão `automaticErrors`. Limpar todo o armazenamento do site restaura esse padrão
+permanece bloqueada até uma nova ativação. Sem preferência salva, os erros ficam
+no navegador. Limpar todo o armazenamento do site restaura esse padrão
 na próxima carga, além de apagar a autorização de desempenho. O servidor local
 abre portas dinâmicas: outra origem/porta pode não ter a preferência anterior.
 
@@ -201,7 +198,7 @@ A aceitação HTTP foi verificada; a exibição do evento no painel, retenção,
 visibilidade privada e limpeza de IP ainda devem ser conferidas pelo responsável
 na conta Sentry, conforme o passo 6. O teste real não publicou a versão no site.
 
-Em 29/10/2026, o rastreamento foi testado com receptor HTTP local e operação real
+Em 12/12/2026, o rastreamento foi testado com receptor HTTP local e operação real
 do app. A consulta autenticada no Sentry não estava disponível na sessão de
 desenvolvimento; estes testes **não confirmam a exibição de traces no painel**.
 O teste HTTP de 19/10 refere-se somente ao diagnóstico de erros anterior.

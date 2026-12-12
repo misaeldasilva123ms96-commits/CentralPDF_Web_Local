@@ -86,8 +86,8 @@ func newHandler(root string) http.Handler {
 		w.Header().Set("Referrer-Policy", "no-referrer")
 		w.Header().Set("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=(), usb=()")
 		w.Header().Set("Content-Security-Policy", "default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh; worker-src 'self' blob: https://cdn.jsdelivr.net; connect-src 'self' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://tessdata.projectnaptha.com https://*.ingest.sentry.io https://*.ingest.us.sentry.io https://*.ingest.de.sentry.io; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'self'; form-action 'self'")
-		if r.URL.Path == "/assets/js/pdf-open-access-worker.js" {
-			// Only this dedicated, local worker compiles the PDF access WASM.
+		if r.URL.Path == "/assets/js/pdf-open-access-worker.js" || r.URL.Path == "/vendor/tesseract/worker.min.js" {
+			// Only these two dedicated local workers compile WASM.
 			// Keep JavaScript eval and external network connections disallowed.
 			w.Header().Set("Content-Security-Policy", "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; worker-src 'none'; object-src 'none'; base-uri 'none'")
 		}
