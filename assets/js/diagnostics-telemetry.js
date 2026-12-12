@@ -36,7 +36,7 @@
     try {const item=JSON.parse(value);return Boolean(target&&item?.version===1&&item.destination===target.identity&&item.allowed===true);}catch(_){return false;}
   }
   let consent=false;
-  try {const saved=localStorage.getItem(CONSENT_KEY);consent=Boolean(target&&(saved===null?config?.automaticErrors===true:storedConsent(saved)));}catch(_){}
+  try {const saved=localStorage.getItem(CONSENT_KEY);consent=storedConsent(saved);}catch(_){}
   let tracingConsent=false,traceGeneration=0,tracesSent=0,inflightType=null,traceBlockedUntil=0;
   try {tracingConsent=consent&&sampleRate>0&&storedConsent(localStorage.getItem(TRACING_KEY));}catch(_){}
   let queue=[],timer=null,controller=null,busy=false,generation=0,blockedUntil=0;
@@ -199,7 +199,7 @@
     if(!parent||$('cpTelemetryPanel'))return;
     const panel=document.createElement('section');panel.id='cpTelemetryPanel';panel.className='notice-card';
     panel.setAttribute('aria-label','Compartilhamento de diagnóstico');
-    panel.innerHTML='<strong>Diagnóstico compartilhado (opcional)</strong><p>A lista abaixo pertence somente a este navegador. O envio automático de categorias técnicas de erros ao Sentry está ativado por padrão. Você pode desativá-lo abaixo. PDFs, textos e nomes de documentos não são enviados. O serviço recebe os dados de conexão necessários ao envio, como IP.</p><label class="toggle-row"><input id="cpTelemetryConsent" type="checkbox"><span>Compartilhar erros técnicos automaticamente</span></label><label class="toggle-row"><input id="cpTracingConsent" type="checkbox"><span>Permitir também o envio de tempos de processamento</span></label><p>Esta opção mede a duração e o resultado das ferramentas, sem enviar documentos. Exige que o compartilhamento de erros acima esteja ativado.</p><p id="cpTracingStatus" role="status" aria-live="polite"></p><p id="cpTelemetryStatus" role="status" aria-live="polite"></p><button id="cpTelemetryTest" class="cp10-button" type="button">Enviar diagnóstico de teste</button><p>Desativar descarta os pendentes desta aba. Limpar os logs locais não apaga relatórios já recebidos no Sentry.</p>';
+    panel.innerHTML='<strong>Diagnóstico compartilhado (opcional)</strong><p>A lista abaixo pertence somente a este navegador. O envio automático de categorias técnicas de erros ao Sentry começa desativado. Ative ou revogue abaixo. PDFs, textos e nomes de documentos não são enviados. O serviço recebe os dados de conexão necessários ao envio, como IP.</p><label class="toggle-row"><input id="cpTelemetryConsent" type="checkbox"><span>Compartilhar erros técnicos automaticamente</span></label><label class="toggle-row"><input id="cpTracingConsent" type="checkbox"><span>Permitir também o envio de tempos de processamento</span></label><p>Esta opção mede a duração e o resultado das ferramentas, sem enviar documentos. Exige que o compartilhamento de erros acima esteja ativado.</p><p id="cpTracingStatus" role="status" aria-live="polite"></p><p id="cpTelemetryStatus" role="status" aria-live="polite"></p><button id="cpTelemetryTest" class="cp10-button" type="button">Enviar diagnóstico de teste</button><p>Desativar descarta os pendentes desta aba. Limpar os logs locais não apaga relatórios já recebidos no Sentry.</p>';
     parent.prepend(panel);
     $('cpTelemetryConsent').addEventListener('change',e=>setConsent(e.target.checked));
     $('cpTracingConsent').addEventListener('change',e=>setTracingConsent(e.target.checked));
