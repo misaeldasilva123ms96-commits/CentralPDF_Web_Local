@@ -300,3 +300,14 @@ body[data-design='3'] .file-read-progress[hidden] {display:none}
     gap: 3px;
   }
 }
+@media (max-width: 390px) {
+  body[data-design='3'] #primaryProductNav { gap: 2px; }
+  body[data-design='3'] #primaryProductNav > :is(button, label) {
+    min-width: 0;
+    padding-inline: 2px;
+    font-family: Arial, sans-serif;
+    white-space: normal;
+    line-height: 1.2;
+  }
+  body[data-design='3'] #allToolsMenuButton small { display: none; }
+}
