@@ -120,7 +120,8 @@ export function App() {
       if (!data.session) {
         recovery.current = false;
         invitationIntent.current = false;
-        setState("login");
+        // A delayed sign-out from another tab must preserve the public recovery form.
+        setState((current) => current === "recover" ? current : "login");
         return;
       }
       const result = await api<{

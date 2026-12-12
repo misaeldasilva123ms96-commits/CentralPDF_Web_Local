@@ -36,7 +36,7 @@ assert 'Central PDF 3.0.1' in manifest
 assert '"version":"3.0.1"' in server
 assert readme.startswith("# Central PDF 3.0.1\n")
 assert changelog.startswith("## 3.0.1 —")
-assert "centralpdf-v3.0.1-pages-62" in service_worker
+assert "centralpdf-v3.0.1-pages-63" in service_worker
 
 # O pacote continua genérico e produz os três nomes oficiais para qualquer SemVer estável.
 assert 'CentralPDF_Web_Local_v$Version' in builder
