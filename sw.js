@@ -1,6 +1,6 @@
 importScripts('./vendor/pdfjs-manifest.js');
 
-const CACHE_VERSION = 'centralpdf-v3.0.1-pages-62';
+const CACHE_VERSION = 'centralpdf-v3.0.1-pages-63';
 const CORE_CACHE = `${CACHE_VERSION}-core`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
 const CORE_ASSETS = [
@@ -8,7 +8,7 @@ const CORE_ASSETS = [
   './assets/css/ux-simple.css?v=5', './assets/js/ux-simple.js?v=4',
   './assets/js/pdf-open-access.js?v=1', './assets/js/pdf-open-access-worker.js?v=1',
   './vendor/qpdf/qpdf.js', './vendor/qpdf/qpdf.wasm', './vendor/qpdf/LICENSE', './vendor/qpdf/NOTICE.txt', './vendor/qpdf/QPDF-LICENSE-APACHE-2.0.txt',
-  './assets/css/design-3.css?v=3', './assets/js/design-3.js?v=2', './assets/icons/centralpdf-logo.svg',
+  './assets/css/design-3.css?v=4', './assets/js/design-3.js?v=2', './assets/icons/centralpdf-logo.svg',
   './office/index.html', './office/engine.js', './office/engine.css', './office/sw.js',
   './assets/css/settings-modern.css?v=3.0.1-settings1',
   './assets/css/workspace-modernization.css?v=3.0.1-ux4', './assets/js/workspace-modernization.js?v=3.0.1-ux1',

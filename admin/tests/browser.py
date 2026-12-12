@@ -219,7 +219,14 @@ try:
     page.get_by_text('Senha atualizada. Entre novamente para continuar.',exact=True).wait_for()
     # Recovery begins in this browser and exchanges the stored PKCE verifier.
     state['enrolled']=True  # Existing administrators must confirm their existing TOTP.
-    page.get_by_role('button',name='Esqueci minha senha').click();page.locator('#email').fill('admin@example.invalid');page.get_by_role('button',name='Enviar instruções').click();page.get_by_text('Se houver uma conta habilitada',exact=False).wait_for()
+    page.get_by_role('button',name='Esqueci minha senha').click()
+    page.get_by_role('button',name='Voltar ao acesso').wait_for()
+    page.locator('#email').fill('admin@example.invalid')
+    with page.expect_response(lambda response: response.url.startswith(PROJECT+'/auth/v1/recover')) as request:
+     page.get_by_role('button',name='Enviar instruções').click()
+    assert request.value.ok
+    page.get_by_text('Se houver uma conta habilitada',exact=False).wait_for()
+    assert state['recovery'] == 3
     state['password']=None
     page.goto(origin+'/auth/callback?code=fixture-recovery-code')
     page.get_by_role('heading',name='Verificação em duas etapas').wait_for(timeout=5000)
