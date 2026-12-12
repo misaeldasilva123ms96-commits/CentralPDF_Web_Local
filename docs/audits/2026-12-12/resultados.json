@@ -1,0 +1,612 @@
+{
+  "modules": [
+    {
+      "tool": "organize",
+      "inputBytes": [
+        1524
+      ],
+      "baseSHA256": "006bd4a36b368846d025334f4379b0d49ff2f47417810c83359dfb668269a8c4",
+      "sha256": "e3b39b61b84d15bca6d6f49318b80eae33d642bf64ceb8e158b0582737439774",
+      "bytes": 1525,
+      "format": "pdf",
+      "emptyRejected": true,
+      "ms": 119.20000000018626
+    },
+    {
+      "tool": "editPdf",
+      "inputBytes": [
+        1524
+      ],
+      "baseSHA256": "4c0c18d26bfdad57102d3694546160644524ec504e380a41ae4267af70a2ac42",
+      "sha256": "10b17c3f33c3a6363b5c059e767809ff8d5734ba9c4d3a50840bdd9358b8d854",
+      "bytes": 29265,
+      "format": "pdf",
+      "emptyRejected": true,
+      "ms": 761.2999999998137
+    },
+    {
+      "tool": "merge",
+      "inputBytes": [
+        1524,
+        1243
+      ],
+      "baseSHA256": "6242434cf832d63325449cc0c06dafeb606173ea9fd551376f3fe2ec99a5d3d8",
+      "sha256": "c0e7163d68ed95f4627f2f71bf0b3168dd9104fa5b4795a6098b9a98edac088e",
+      "bytes": 2081,
+      "format": "pdf",
+      "emptyRejected": true,
+      "ms": 123.79999999981374
+    },
+    {
+      "tool": "split",
+      "inputBytes": [
+        1524
+      ],
+      "baseSHA256": "4a32c776f56e4190309e33601ebd0d5b3fc1a877692938cc27e2d381f781479e",
+      "sha256": "087bccf61bfded3a91fca87b8b0538d9fdd6505dc2062361a6f28422f23e4dca",
+      "bytes": 3028,
+      "format": "zip",
+      "emptyRejected": true,
+      "ms": 111
+    },
+    {
+      "tool": "extract",
+      "inputBytes": [
+        1524
+      ],
+      "baseSHA256": "c09ac8e0eab29cbee49a067343fd48d2c0d2a2bb3f86f233cfefd33b5d1f1623",
+      "sha256": "e6ade418dad39e14de746943ddd5ba5e509a3c8fbcbd77f5392e81eef11fe8f9",
+      "bytes": 1235,
+      "format": "pdf",
+      "emptyRejected": true,
+      "ms": 113.5
+    },
+    {
+      "tool": "rotate",
+      "inputBytes": [
+        1524
+      ],
+      "baseSHA256": "9df0ddb9cf1d1dc5f3b4a8d74171eb89a09eb6abbc531c7e5f662569975ef136",
+      "sha256": "6678b4715e816ba62bbd9f56703ea474ce42443a14d971f5b0556fff9c813426",
+      "bytes": 1534,
+      "format": "pdf",
+      "emptyRejected": true,
+      "ms": 31.700000000186265
+    },
+    {
+      "tool": "watermark",
+      "inputBytes": [
+        1524
+      ],
+      "baseSHA256": "560bbe9fa965120a9263d209dace24f557b0fb6da44b61141fee85b917375e16",
+      "sha256": "85a29dbfe2cfaeacfa0e7c23062bba2ccda68268e5e3b4ba60805739a6328683",
+      "bytes": 2523,
+      "format": "pdf",
+      "emptyRejected": true,
+      "ms": 73.5
+    },
+    {
+      "tool": "pageNumbers",
+      "inputBytes": [
+        1524
+      ],
+      "baseSHA256": "37571e02df4b57371ad2f2d4efc53834e415a104b3a7fad97fc50464ca13606e",
+      "sha256": "7bac61e03e7bcbf0fb4ecb370c6e9d4afe09ffd34c0b3bb2c195449e8d7b27a5",
+      "bytes": 2238,
+      "format": "pdf",
+      "emptyRejected": true,
+      "ms": 74.1000000005588
+    },
+    {
+      "tool": "imagesToPdf",
+      "inputBytes": [
+        50885
+      ],
+      "baseSHA256": "7d8ff97f37b72d7cb3242a2d9ff145fa0d34f2abde90d48bde91236643e303b2",
+      "sha256": "29237137c60a45711ae398225485b7ebff555e10c9af74f9665015d3003a0e14",
+      "bytes": 28273,
+      "format": "pdf",
+      "emptyRejected": true,
+      "ms": 204.6000000005588
+    },
+    {
+      "tool": "imageConvert",
+      "inputBytes": [
+        50885
+      ],
+      "baseSHA256": "7cfd9700f6ba6c56b9242dce27123ec1b3c4995b368733b6f1e114ac298de19b",
+      "sha256": "7cfd9700f6ba6c56b9242dce27123ec1b3c4995b368733b6f1e114ac298de19b",
+      "bytes": 44154,
+      "format": "jpg",
+      "emptyRejected": true,
+      "ms": 113.79999999981374
+    },
+    {
+      "tool": "compress",
+      "inputBytes": [
+        28180
+      ],
+      "baseSHA256": "7b070249675fba980b485c8b0072cc5e0fbf2af7582ea33df46ce2fce8120a59",
+      "sha256": "628832e0945ba0b952c5e7a2231a9db45ead527a50eb46988c74939ffc37c94a",
+      "bytes": 16047,
+      "format": "zip",
+      "emptyRejected": true,
+      "ms": 1271.4000000003725
+    },
+    {
+      "tool": "pdfToImage",
+      "inputBytes": [
+        1524
+      ],
+      "baseSHA256": "5033fabf24258294fc201763bf4f8a472bbb1c919fdc722c95c2a74b388b22e9",
+      "sha256": "2d6e42d23a4bd3b2226cf8e0c188c3a11c0c3c33a6e1e76866cc6add36b7dea3",
+      "bytes": 63652,
+      "format": "zip",
+      "emptyRejected": true,
+      "ms": 540
+    },
+    {
+      "tool": "crop",
+      "inputBytes": [
+        1524
+      ],
+      "baseSHA256": "517bf694a9ed86f51ac77fd92e17fa61657759a730fb1b6aa56ff513e8407eac",
+      "sha256": "2a2530218ccc148811d15006ebd0a885997c0dea697ceafd6a8b48ccef99f81a",
+      "bytes": 1539,
+      "format": "pdf",
+      "emptyRejected": true,
+      "ms": 80.40000000037253
+    },
+    {
+      "tool": "metadata",
+      "inputBytes": [
+        1524
+      ],
+      "baseSHA256": "c1a26f60e029608871cbef9fd5ae05e4824d8ad9892e92c3cf2d7a90945a4110",
+      "sha256": "180f941451b2cada4da2b66564185ff635bfd4807c8c2da252e411308d1d870c",
+      "bytes": 1462,
+      "format": "pdf",
+      "emptyRejected": true,
+      "ms": 55.799999999813735
+    },
+    {
+      "tool": "normalize",
+      "inputBytes": [
+        1524
+      ],
+      "baseSHA256": "584356a66382a9694bb96651d16fe883865ae15b2280a5e9f5164ee6a259d4fd",
+      "sha256": "1f77624beb5d35cfb56fec4a7cf2bb4f71abe5d780c571293b8aabbc8992a34d",
+      "bytes": 1524,
+      "format": "pdf",
+      "emptyRejected": true,
+      "ms": 58.40000000037253
+    },
+    {
+      "tool": "pdfToText",
+      "inputBytes": [
+        1524
+      ],
+      "baseSHA256": "af81aba839d2023dfda3129327bd3aa7b5a13b71626da5a05d5593c116996281",
+      "sha256": "af81aba839d2023dfda3129327bd3aa7b5a13b71626da5a05d5593c116996281",
+      "bytes": 263,
+      "format": "txt",
+      "emptyRejected": true,
+      "ms": 253
+    },
+    {
+      "tool": "ocr",
+      "inputBytes": [
+        50885
+      ],
+      "baseSHA256": "edcb2f07fd604a059b2dc452f7f928f6f1b54b51da9da7339f08dbe63a27262a",
+      "sha256": "ff6478225860b6a458a5ea1b7ef8e6f53e28d45193e74c42da771bf258637354",
+      "bytes": 65887,
+      "format": "pdf",
+      "emptyRejected": true,
+      "ms": 2132.600000000559
+    },
+    {
+      "tool": "compare",
+      "inputBytes": [
+        1524,
+        1243
+      ],
+      "baseSHA256": "49dc94c34d0e26a7e097e0a7bb9512967840f62666422aa3856dd1449c3e90f5",
+      "sha256": "6c54ab065f035771a96db4b120cc865db54f225b8602e046c074b243f045c044",
+      "bytes": 103691,
+      "format": "zip",
+      "emptyRejected": true,
+      "ms": 1267.5999999996275
+    },
+    {
+      "tool": "redact",
+      "inputBytes": [
+        1524
+      ],
+      "baseSHA256": "faf26b3a9e1af94148d75b3ab5cbecaa5865223edda0e945c40b305a1f299ac1",
+      "sha256": "7eb4cb109b7781dca3da247fc16a635886df17150e7bbcc96150d1138fb8124f",
+      "bytes": 73479,
+      "format": "pdf",
+      "emptyRejected": true,
+      "ms": 217.09999999962747
+    },
+    {
+      "tool": "formBuilder",
+      "inputBytes": [
+        1524
+      ],
+      "baseSHA256": "1aeb3ba5519270563f6ad2a026eb63ab34022fb4fb002b9c2a4f60cee19e0455",
+      "sha256": "ccfdce2522e6c8ea61bfa383c07c12487e27fe4e94a743006fe74bb8a5c2a5ef",
+      "bytes": 2803,
+      "format": "pdf",
+      "emptyRejected": true,
+      "ms": 21.09999999962747
+    },
+    {
+      "tool": "signPdf",
+      "inputBytes": [
+        1524
+      ],
+      "baseSHA256": "5dc9b93e297b4f41e368a4775738142c4b31e1dccf4e320d92bd90f5d9cb736a",
+      "sha256": "d0da4ce8390126e8f5b2ffc3ce5af858d7e02bd3504dc989e2cac4397a0b44b9",
+      "bytes": 29443,
+      "format": "pdf",
+      "emptyRejected": true,
+      "ms": 245.8999999994412
+    },
+    {
+      "tool": "pdfToOffice",
+      "inputBytes": [
+        1524
+      ],
+      "baseSHA256": "8e3acee0c3a430d7f797e57be609daa343df709cf5530bdad62eff73578e197e",
+      "sha256": "5a5b4b790f8aec75df202f4e572f8188dcb09251543b8269da9b6205517e6376",
+      "bytes": 136592,
+      "format": "docx",
+      "emptyRejected": true,
+      "ms": 429.5
+    },
+    {
+      "tool": "documentsToPdf",
+      "inputBytes": [
+        2784
+      ],
+      "baseSHA256": "832de22fc982f478e2db01ab412ddea194ac4043c63d1c300afb5bae5098d9be",
+      "sha256": "7c4dc5aa7a7913da874c7fb9bda90ac67968c2425940786d58675115701f405e",
+      "bytes": 1032,
+      "format": "pdf",
+      "emptyRejected": true,
+      "ms": 47
+    },
+    {
+      "tool": "extractImages",
+      "inputBytes": [
+        28180
+      ],
+      "baseSHA256": "f19aad752ad9f068d55aa2a78bc32a723d06f59f8da81f095bb2ab39bea093c9",
+      "sha256": "1978673f7eec2c8f947a7ef420a02828007121d43576b585b1bf0078820971ac",
+      "bytes": 43619,
+      "format": "zip",
+      "emptyRejected": true,
+      "ms": 322.70000000018626
+    },
+    {
+      "tool": "archivePdf",
+      "inputBytes": [
+        1524
+      ],
+      "baseSHA256": "9bee10f1ae02005075c46c24b4c7435734c37b715f617e529458fed2838249a1",
+      "sha256": "e56a2c3df82a4eb09b680137a6e32b927b328a12a6cfa44eb5473905a2fc4452",
+      "bytes": 2677,
+      "format": "zip",
+      "emptyRejected": true,
+      "ms": 35.09999999962747
+    },
+    {
+      "tool": "documentAssistant",
+      "inputBytes": [
+        1524
+      ],
+      "baseSHA256": "e07b87f92656d62ccd09e315545b477dd155428b21cf27f1a416f38377dfb542",
+      "sha256": "e65f3f3739299056d6ba3b3a967274b174c743151b50e3e16394eca43b0b9465",
+      "bytes": 2542,
+      "format": "zip",
+      "emptyRejected": true,
+      "ms": 171.8999999994412
+    },
+    {
+      "tool": "structuredExtraction",
+      "inputBytes": [
+        1524
+      ],
+      "baseSHA256": "68956e2f0fe492a1f23e0ee1b0057a2c5b84a0f982ac8068aa61ea7fdb04177b",
+      "sha256": "ab660f67464b8b9aff98702888f91aaf527a22b7c9f5aef8d9cd4144dc5a869d",
+      "bytes": 1719,
+      "format": "zip",
+      "emptyRejected": true,
+      "ms": 15.299999999813735
+    },
+    {
+      "tool": "documentAudit",
+      "inputBytes": [
+        1524
+      ],
+      "baseSHA256": "d70f6c29f698591120039ce4314b63d67c7af759548a24fd441def4ed8381732",
+      "sha256": "29cdf9674ac2867485c0f6e5c00e34f6becb218ffc2abe89f22723e784d528c4",
+      "bytes": 2374,
+      "format": "zip",
+      "emptyRejected": true,
+      "ms": 49.19999999925494
+    },
+    {
+      "tool": "classifyRename",
+      "inputBytes": [
+        1524
+      ],
+      "baseSHA256": "6dfb482aab4d21abbeb96cf54d34a2a30e788519498cca1b0e2fd51e275ec331",
+      "sha256": "c954875686be6804abb6f13be1318652846b9f2ae453f754ef0a92189c9ce2bf",
+      "bytes": 3633,
+      "format": "zip",
+      "emptyRejected": true,
+      "ms": 182.3999999994412
+    },
+    {
+      "tool": "protect",
+      "inputBytes": [
+        1524
+      ],
+      "baseSHA256": "539da2d0f15569a5b4bce481dad2eea273d115b7632e038b9f474a1cd36d9e2d",
+      "sha256": "bd9fbfe17b72ea72dd887ee7494b0ad3f69576d26c9f9aef28801c608001712b",
+      "bytes": 3609,
+      "format": "pdf",
+      "emptyRejected": true,
+      "ms": 282.70000000018626
+    },
+    {
+      "tool": "unlock",
+      "inputBytes": [
+        3609
+      ],
+      "baseSHA256": "9742f6a2170bcb3ff85b4325b0c49eda5a26f57668d0eca0d0b7d8458d5d25ea",
+      "sha256": "b6795e7a4461718f84a30833eb428fcd370cf1732c60be9d822051d70b3dac7a",
+      "bytes": 2706,
+      "format": "pdf",
+      "emptyRejected": true,
+      "ms": 56.299999999813735
+    },
+    {
+      "tool": "diagnose",
+      "inputBytes": [
+        1524
+      ],
+      "baseSHA256": "cfe0db598280ba740804b358190c649087cd2470b5862246b212232182ac6f9e",
+      "sha256": "6480dd13a18dff0617a2852b77d5f1d5e1cfe691e6bb11d4fd9287725ab4dfb1",
+      "bytes": 988,
+      "format": "zip",
+      "emptyRejected": true,
+      "ms": 9.599999999627471
+    },
+    {
+      "tool": "repairAdvanced",
+      "inputBytes": [
+        1524
+      ],
+      "baseSHA256": "584356a66382a9694bb96651d16fe883865ae15b2280a5e9f5164ee6a259d4fd",
+      "sha256": "1f77624beb5d35cfb56fec4a7cf2bb4f71abe5d780c571293b8aabbc8992a34d",
+      "bytes": 1524,
+      "format": "pdf",
+      "emptyRejected": true,
+      "ms": 47.5
+    },
+    {
+      "tool": "flattenForms",
+      "inputBytes": [
+        1570
+      ],
+      "baseSHA256": "0f53ac2313d96f8af8f6b1c6a1717133160e8fbcbbdc7ae164253161c43e3a1a",
+      "sha256": "443cea5fdfb142d67c4e1bd46539be2aae6336dbfedf7b50066746d9be23e9f6",
+      "bytes": 1625,
+      "format": "pdf",
+      "emptyRejected": true,
+      "ms": 26.299999999813735
+    }
+  ],
+  "corpus": {
+    "mozilla": 20,
+    "verapdf": 14,
+    "pdfassociation": 7,
+    "pdfium": 4,
+    "generated": 7
+  },
+  "office": [
+    {
+      "browser": "chromium",
+      "width": 1440,
+      "navigation": "passed",
+      "search": "passed"
+    },
+    {
+      "browser": "chromium",
+      "engine": "LibreOffice WASM 2.7.2",
+      "header": "preserved",
+      "table_text": "preserved",
+      "filename": "Unicode preserved"
+    },
+    {
+      "visual_word_roundtrip": "two mixed-size pages, full-page color and dimensions preserved"
+    },
+    {
+      "xlsx_to_pdf": "cell text preserved",
+      "pptx_to_pdf": "two slides, original proportions"
+    },
+    {
+      "full_app_export": "real process button and Unicode download name"
+    },
+    {
+      "offline_reactivation": "process button automatically prepares conversion and downloads PDF without network"
+    },
+    {
+      "browser": "chromium",
+      "width": 390,
+      "navigation": "passed",
+      "search": "passed"
+    },
+    {
+      "browser": "firefox",
+      "width": 1440,
+      "navigation": "passed",
+      "search": "passed"
+    },
+    {
+      "browser": "firefox",
+      "engine": "LibreOffice WASM 2.7.2",
+      "header": "preserved",
+      "table_text": "preserved",
+      "filename": "Unicode preserved"
+    },
+    {
+      "visual_word_roundtrip": "two mixed-size pages, full-page color and dimensions preserved"
+    },
+    {
+      "xlsx_to_pdf": "cell text preserved",
+      "pptx_to_pdf": "two slides, original proportions"
+    },
+    {
+      "full_app_export": "real process button and Unicode download name"
+    },
+    {
+      "offline_reactivation": "process button automatically prepares conversion and downloads PDF without network"
+    },
+    {
+      "browser": "firefox",
+      "width": 390,
+      "navigation": "passed",
+      "search": "passed"
+    }
+  ],
+  "editor": [
+    {
+      "browser": "chromium",
+      "viewport": [
+        1440,
+        1000
+      ],
+      "modes": [
+        "simple",
+        "advanced"
+      ],
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "ok": true,
+      "pageErrors": [],
+      "touch": true
+    },
+    {
+      "browser": "chromium",
+      "viewport": [
+        768,
+        1024
+      ],
+      "modes": [
+        "simple",
+        "advanced"
+      ],
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "ok": true,
+      "pageErrors": [],
+      "touch": true
+    },
+    {
+      "browser": "chromium",
+      "viewport": [
+        390,
+        844
+      ],
+      "modes": [
+        "simple",
+        "advanced"
+      ],
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "ok": true,
+      "pageErrors": [],
+      "touch": true
+    },
+    {
+      "browser": "firefox",
+      "viewport": [
+        1440,
+        1000
+      ],
+      "modes": [
+        "simple",
+        "advanced"
+      ],
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "ok": true,
+      "pageErrors": [],
+      "touch": false
+    },
+    {
+      "browser": "firefox",
+      "viewport": [
+        768,
+        1024
+      ],
+      "modes": [
+        "simple",
+        "advanced"
+      ],
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "ok": true,
+      "pageErrors": [],
+      "touch": false
+    },
+    {
+      "browser": "firefox",
+      "viewport": [
+        390,
+        844
+      ],
+      "modes": [
+        "simple",
+        "advanced"
+      ],
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "ok": true,
+      "pageErrors": [],
+      "touch": false
+    }
+  ],
+  "coverage": {
+    "nativeText": true,
+    "nativeVector": true,
+    "noReductionPreservesBytes": true,
+    "sizes": [
+      {
+        "before": 28386,
+        "after": 28385
+      },
+      {
+        "before": 28385,
+        "after": 28385
+      }
+    ]
+  }
+}
