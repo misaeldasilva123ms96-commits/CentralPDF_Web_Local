@@ -9,8 +9,8 @@
   const tools=new Set('organize editPdf merge split extract rotate watermark pageNumbers imagesToPdf imageConvert compress pdfToImage crop metadata normalize pdfToText ocr compare redact formBuilder signPdf pdfToOffice documentsToPdf extractImages archivePdf documentAssistant structuredExtraction documentAudit classifyRename protect unlock diagnose repairAdvanced flattenForms'.split(' '));
   const components=new Set('app.js pdf-editor.js pdf-native-text.js pdf-ingest.js foundation.js stable-1.0.js engine-loader.js compression-engine.js ocr-0.16.js compare-0.17.js redaction-0.17.js forms-signatures-0.18.js conversions-0.19.js intelligence-0.20.js workspace-modernization.js'.split(' '));
   const messages={
-    input_empty:'Arquivo recebido sem bytes.', input_read_failure:'Falha ao ler arquivo local.',
-    input_unsupported:'Formato de entrada incompatível.', input_encrypted:'PDF protegido por senha.',
+    input_read_failure:'Falha ao ler arquivo local.',
+    input_encrypted:'PDF protegido por senha.',
     input_unsupported_encryption:'Criptografia PDF incompatível.', input_corrupted:'Estrutura PDF inválida.',
     worker_failure:'Falha no motor de processamento.', recovery_limit:'Limite de recuperação automática.',
     recovery_read_failure:'Falha de leitura na recuperação automática.', font_fallback:'Fonte de sistema indisponível.',
@@ -95,7 +95,9 @@
     const text=String(message||'').slice(0,4000),origin=String(source||'').slice(0,1000);
     if(/(?:chrome|moz|safari-web)-extension:\/\//i.test(text+' '+origin))return null;
     const code=origin.match(/(?:^|;\s*)código:\s*(empty|readFailure|unsupported|encrypted|unsupportedEncryption|corrupted|worker)(?:\s*;|$)/)?.[1];
-    const ingest={empty:'input_empty',readFailure:'input_read_failure',unsupported:'input_unsupported',encrypted:'input_encrypted',unsupportedEncryption:'input_unsupported_encryption',corrupted:'input_corrupted',worker:'worker_failure'};
+    // Expected intake warnings stay local, even if a filename matches an error pattern.
+    if(code==='empty'||code==='unsupported')return null;
+    const ingest={readFailure:'input_read_failure',encrypted:'input_encrypted',unsupportedEncryption:'input_unsupported_encryption',corrupted:'input_corrupted',worker:'worker_failure'};
     if(code)return ingest[code];
     if(/recuperação automática foi ignorada porque os arquivos somam/i.test(text))return 'recovery_limit';
     if(/Recuperação automática não salva/i.test(text))return 'recovery_read_failure';

@@ -47,14 +47,35 @@ function body(call) {
   assert.match(event.event_id,/^[0-9a-f]{32}$/);assert.equal(event.tags.code,'javascript_failure');
   for(const secret of ['CPF','123.456','João','segredo.pdf','document contents','private.invalid','password','SECRET'])assert(!call.options.body.includes(secret),secret);
   for(const field of ['user','request','breadcrumbs','stacktrace','attachments','contexts'])assert.equal(event[field],undefined);
-  h.api.capture('aviso','secret name.pdf','entrada: merge; código: empty');await h.api.flush();assert.equal(body(h.calls[1]).tags.code,'input_empty');
+  for(const code of ['empty','unsupported']) {
+    assert.equal(h.api.capture('aviso','NotReadableError.pdf','entrada: merge; código: '+code),false);
+  }
+  await h.api.flush();
+  assert.equal(h.calls.length,1);
+  for(const [code,expected] of Object.entries({
+    encrypted:'input_encrypted',corrupted:'input_corrupted',readFailure:'input_read_failure',
+    unsupportedEncryption:'input_unsupported_encryption',worker:'worker_failure'
+  })) {
+    const input=harness();
+    input.api.setConsent(true);
+    input.tool('documentsToPdf');
+    assert.equal(input.api.capture('aviso','secret name.pdf','entrada: documentsToPdf; código: '+code),true);
+    await input.api.flush();
+    assert.equal(input.calls.length,1);
+    const warning=body(input.calls[0]);
+    assert.equal(warning.level,'warning');
+    assert.deepEqual(warning.fingerprint,['centralpdf-diagnostics-v1',expected,'documentsToPdf','runtime']);
+    assert.equal(warning.tags.code,expected);
+    assert(!input.calls[0].options.body.includes('secret name.pdf'));
+  }
   for(const kind of ['javascript','promessa','console'])assert.equal(h.api.capture(kind,'Failure chrome-extension://abc/provider.js',''),false);
   assert.equal(h.api.capture('aviso','unknown warning containing private text',''),false);
   h.tool('private title.pdf');h.api.capture('console','secret','/assets/js/private-name.js');await h.api.flush();
-  assert.equal(body(h.calls[2]).tags.tool,'unknown');assert.equal(body(h.calls[2]).tags.component,'runtime');
+  assert.equal(body(h.calls[1]).tags.tool,'unknown');assert.equal(body(h.calls[1]).tags.component,'runtime');
   const historical=harness({enabled:true,dsn:DSN},h.saved);assert.equal(historical.api.getStatus().consent,true);await historical.api.flush();assert.equal(historical.calls.length,0);
   const changed=harness({enabled:true,dsn:DSN.replace('/456','/789')},h.saved);assert.equal(changed.api.getStatus().consent,false);
-  h.api.capture('console','pending');h.api.setConsent(false);assert.equal(h.api.getStatus().pending,0);await h.api.flush();assert.equal(h.calls.length,3);
+  const sentBeforeRevocation=h.calls.length;
+  h.api.capture('console','pending');h.api.setConsent(false);assert.equal(h.api.getStatus().pending,0);await h.api.flush();assert.equal(h.calls.length,sentBeforeRevocation);
   h.api.setConsent(true);h.api.capture('console','pending');h.listeners.storage({key:null,newValue:null});assert.equal(h.api.getStatus().consent,false);assert.equal(h.api.getStatus().pending,0);
   const offline=harness();offline.api.setConsent(true);offline.context.navigator.onLine=false;offline.api.capture('console','local');await offline.api.flush();assert.equal(offline.calls.length,0);
   offline.context.navigator.onLine=true;offline.listeners.online();await offline.api.flush();assert.equal(offline.calls.length,1);

@@ -90,6 +90,7 @@ with sync_playwright() as playwright:
     assert 'falso.pdf' not in loaded_names
     assert 'falso.pdf' in status
     assert 'não corresponde a um PDF' in status
+    assert 'Selecione um arquivo PDF.' in status
 
     page.evaluate(r'''() => {
       const transfer = new DataTransfer();

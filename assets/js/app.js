@@ -1231,7 +1231,7 @@
       const inspectAsPdf = acceptsPdf && (explicitPdf || !acceptedNonPdf);
       if (!inspectAsPdf) {
         if (acceptedNonPdf) valid.push(file);
-        else rejected.push({ file, message: 'O tipo de arquivo não é compatível com esta ferramenta.', code: 'unsupported' });
+        else rejected.push({ file, message: unsupportedFileMessage(config.accept), code: 'unsupported' });
         continue;
       }
       try {
@@ -1261,7 +1261,9 @@
           valid.push(file);
           rejected.push({ file, message: `${error.message} O arquivo foi mantido para esta ferramenta.`, code: error.code, warning: true });
         } else {
-          rejected.push({ file, message: window.CentralPDFIngest?.describeError?.(error) || readablePdfError(error), code: error?.code || 'corrupted' });
+          const reason = window.CentralPDFIngest?.describeError?.(error) || readablePdfError(error);
+          const message = error?.code === 'unsupported' ? unsupportedFileMessage(config.accept, reason) : reason;
+          rejected.push({ file, message, code: error?.code || 'corrupted' });
         }
         logPdfIngest('failed', file, error, error?.stage || 'inspect');
       }
@@ -1342,6 +1344,19 @@
     if (accept.includes('image/') && (file.type.startsWith('image/') || /\.(png|jpe?g|webp|bmp|gif)$/i.test(file.name))) return true;
     const ext = '.' + file.name.split('.').pop().toLowerCase();
     return accept.toLowerCase().includes(ext);
+  }
+
+  function unsupportedFileMessage(accept, reason = 'O tipo de arquivo não é compatível com esta ferramenta.') {
+    const formats = String(accept || '').split(',').map(value => value.trim().toLowerCase())
+      .filter(Boolean).map(value => {
+        if (value === 'image/*') return 'imagens';
+        if (value.startsWith('image/') || value === 'application/pdf') return value.split('/')[1].toUpperCase();
+        return value.startsWith('.') ? value.slice(1).toUpperCase() : value;
+      });
+    const labels = [...new Set(formats)];
+    if (!labels.length) return reason;
+    if (labels.length === 1) return `${reason} Selecione um arquivo ${labels[0]}.`;
+    return `${reason} Escolha um dos formatos aceitos (${labels.join(', ')}).`;
   }
 
   function isAcceptedNonPdf(file, accept) {
