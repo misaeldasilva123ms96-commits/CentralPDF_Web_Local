@@ -76,11 +76,11 @@
     const meta = registry[tool];
     const cfg = catalog()[tool];
     const issues=[];
-    if (!meta || !cfg) return [{level:'error',message:'Ferramenta não registrada no catálogo de qualidade.'}];
-    if (list.length < meta.min) issues.push({level:'error',message:`Adicione ${meta.min === 1 ? 'pelo menos um arquivo' : `${meta.min} arquivos`} para continuar.`});
-    if (Number.isFinite(meta.max) && list.length > meta.max) issues.push({level:'error',message:`Esta ferramenta aceita no máximo ${meta.max} arquivo(s).`});
+    if (!meta || !cfg) return [{level:'error',reason:'catalog',message:'Ferramenta não registrada no catálogo de qualidade.'}];
+    if (list.length < meta.min) issues.push({level:'error',reason:'minimum',message:`Adicione ${meta.min === 1 ? 'pelo menos um arquivo' : `${meta.min} arquivos`} para continuar.`});
+    if (Number.isFinite(meta.max) && list.length > meta.max) issues.push({level:'error',reason:'maximum',message:`Esta ferramenta aceita no máximo ${meta.max} arquivo(s).`});
     const empty=list.filter(file=>!Number(file.size));
-    if (empty.length) issues.push({level:'error',message:`${empty.length} arquivo(s) estão vazios ou inacessíveis.`});
+    if (empty.length) issues.push({level:'error',reason:'empty',message:`${empty.length} arquivo(s) estão vazios ou inacessíveis.`});
     const huge=list.filter(file=>Number(file.size)>600*1024*1024);
     if (huge.length) issues.push({level:'warn',message:`${huge.length} arquivo(s) excedem 600 MB e podem consumir muita memória.`});
     const readOnly=new Set(['pdfToText','pdfToImage','pdfToOffice','extractImages','compare','diagnose','documentAssistant','structuredExtraction','documentAudit','classifyRename']);

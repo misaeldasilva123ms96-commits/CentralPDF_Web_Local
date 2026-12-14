@@ -30,3 +30,15 @@ it('allows only approved public origins and forwards sanitized ingestion server-
  expect(f.mock.calls[0][1]?.body).toBe(JSON.stringify(usagePayload(payload)));expect(await r.text()).not.toContain('server-secret');
  expect((await handle(new Request('https://admin.test/api/overview'),env,f)).status).toBe(401);
 });
+
+it('keeps closed interface causes but discards unknown Sentry metadata', async () => {
+  const codes = ['interface_failure','engine_unavailable','tool_handler_failure','document_open_failure',
+    'preview_unavailable','preflight_failure','clipboard_failure','diagnostic_check_failure'];
+  const issues = [...codes, 'PRIVATE_FILE.pdf'].map((type, i) => ({
+    id: String(i + 1), project: {id: '451'}, metadata: {type, value: 'PRIVATE_MESSAGE'}
+  }));
+  const result = await sentryIssues({SENTRY_ORG:'example',SENTRY_PROJECT:'451',SENTRY_READ_TOKEN:'test'} as Env,
+    async () => Response.json(issues));
+  expect(result.issues.map(issue => issue.code)).toEqual([...codes,'technical_error']);
+  expect(JSON.stringify(result)).not.toContain('PRIVATE');
+});

@@ -41,13 +41,14 @@
     for(const item of items){if(isResolvedLegacyPdfLog(item))resolved+=Math.max(1,Number(item?.count)||1);else kept.push(item)}
     state.resolvedLegacyLogs=resolved;return kept;
   }
-  function addError(kind,message,source='aplicação'){
+  function addError(kind,message,source='aplicação',cause=''){
     const item=normalizeError({time:new Date().toISOString(),kind,message,source});
     const key=errorKey(item);const existing=state.errors.find(x=>errorKey(x)===key);
     if(existing){existing.time=item.time;existing.count=Math.max(1,Number(existing.count)||1)+1;state.errors=[existing,...state.errors.filter(x=>x!==existing)];}
     else state.errors.unshift(item);
     state.errors=state.errors.slice(0,MAX_ERRORS);write(K.errors,state.errors);renderErrors();
-    try{window.CentralPDFTelemetry?.capture(kind,message,source)}catch(_){}
+    if(cause==='validation')return;
+    try{window.CentralPDFTelemetry?.capture(kind,message,source,cause)}catch(_){}
   }
   function filteredErrors(){
     const q=state.logQuery.trim().toLowerCase();
@@ -62,7 +63,7 @@
   function downloadLogs(){downloadJson({appVersion:DISPLAY_VERSION,moduleVersion:DIAGNOSTIC_MODULE_VERSION,reportSchema:REPORT_SCHEMA_VERSION,exportedAt:new Date().toISOString(),stats:logStats(),logs:state.errors},`CentralPDF_${DISPLAY_VERSION}_Logs_${new Date().toISOString().slice(0,10)}.json`)}
   async function copyLogs(){
     const text=filteredErrors().map(x=>`[${x.time}] ${x.kind.toUpperCase()}${x.count>1?` x${x.count}`:''}\n${x.message}\n${x.source}`).join('\n\n');
-    try{await navigator.clipboard.writeText(text||'Nenhum log registrado.');announce('Logs copiados para a área de transferência')}catch{addError('interface','Não foi possível copiar os logs.','clipboard')}
+    try{await navigator.clipboard.writeText(text||'Nenhum log registrado.');announce('Logs copiados para a área de transferência')}catch{addError('interface','Não foi possível copiar os logs.','clipboard','clipboard_failure')}
   }
   function captureRuntimeLogs(){
     const originalError=console.error.bind(console),originalWarn=console.warn.bind(console);const format=x=>{if(x instanceof Error)return x.stack||x.message;if(typeof x==='string')return x;try{return JSON.stringify(x)}catch{return String(x)}};
@@ -109,7 +110,13 @@
     $('#cp10LogFilter')?.addEventListener('change',e=>{state.logType=e.target.value;renderErrors()});
     window.addEventListener('beforeunload',e=>{try{if(window.CentralPDFApp?.hasProject?.()){e.preventDefault();e.returnValue=''}}catch{}});
     window.addEventListener('centralpdf-tool-selected',e=>announce(`Ferramenta aberta: ${e.detail?.title||e.detail?.tool||''}`));
-    window.addEventListener('centralpdf-status',e=>{announce(e.detail?.message||'');if(e.detail?.type==='error'){const message=e.detail?.message||'Erro da interface';const cutoff=Date.now()-2500;const duplicate=state.errors.some(item=>Date.parse(item.time)>=cutoff&&(item.message===message||item.message.includes(message)||message.includes(String(item.message).split('\n')[0])));if(!duplicate)addError('interface',message,e.detail?.tool||'status')}});
+    window.addEventListener('centralpdf-status',event=>{
+      const {message,type,cause}=event.detail||{};
+      announce(message||'');
+      // The intake already logged each rejected file, including any real failures.
+      if(type!=='error'||cause==='input_logged')return;
+      addError(cause==='validation'?'aviso':'interface',message||'Erro da interface','status',cause);
+    });
     document.addEventListener('keydown',keyboard);setupGridKeyboard();
   }
   function keyboard(e){
@@ -149,7 +156,7 @@
       const body=$('#cp10Quality .cp10-dialog-body');if(body&&!options.initial){try{body.scrollTo({top:0,behavior:state.prefs.reducedMotion?'auto':'smooth'})}catch{body.scrollTop=0}}
       return report;
     }catch(error){
-      const message=error?.message||String(error||'Falha desconhecida');addError('interface',`Falha durante a verificação: ${message}`,error?.stack||'runCheck');
+      const message=error?.message||String(error||'Falha desconhecida');addError('interface',`Falha durante a verificação: ${message}`,error?.stack||'runCheck','diagnostic_check_failure');
       updateLastCheck(`Falha na verificação: ${message}`,'error');
       if(button){button.textContent='Tentar novamente';button.classList.remove('checking');button.classList.add('check-failed')}
       announce('A verificação encontrou um erro interno');return null;
