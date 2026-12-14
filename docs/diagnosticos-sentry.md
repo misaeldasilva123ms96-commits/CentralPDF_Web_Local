@@ -74,6 +74,8 @@ abre portas dinâmicas: outra origem/porta pode não ter a preferência anterior
 
 ## O que é enviado
 
+Arquivo vazio (`empty`) e formato incompatível (`unsupported`) geram aviso na interface e no log local, sem evento no Sentry. Erros de leitura, corrupção, criptografia e falhas do worker continuam elegíveis para diagnóstico com autorização.
+
 O transporte usa o protocolo [Sentry Envelope](https://develop.sentry.dev/sdk/data-model/envelopes/)
 sem SDK, captura automática, replay, anexos ou breadcrumbs. Os traces de processamento
 usam o mesmo transporte e exigem uma autorização adicional, descrita abaixo. O código só
@@ -83,7 +85,7 @@ constrói campos previstos em uma lista fechada:
 | --- | --- |
 | `event_id`, `timestamp` | Identificador aleatório do evento e horário |
 | `release`, `environment` | Versão fixa da integração e ambiente permitido |
-| `tags.code` | Categoria técnica conhecida, por exemplo `input_empty` ou `javascript_failure` |
+| `tags.code` | Categoria técnica conhecida, por exemplo `input_read_failure` ou `javascript_failure` |
 | `tags.tool` | Uma das 34 ferramentas, `unknown` ou `diagnostics` no teste |
 | `tags.component` | Nome conhecido de módulo do app ou `runtime` |
 | `exception`, `level`, `fingerprint` | Descrição fixa, gravidade e agrupamento por categoria/ferramenta/módulo |
