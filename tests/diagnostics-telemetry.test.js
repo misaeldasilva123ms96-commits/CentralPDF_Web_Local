@@ -106,6 +106,18 @@ function body(call) {
   const noop=harness();noop.api.setConsent(true);noop.respond(options=>new Promise(resolve=>{noop.resolve=()=>resolve({ok:true,status:200,headers:{get:()=>null}});}));
   noop.api.capture('console','x');const inflight=noop.api.flush();noop.listeners.storage({key:KEY,newValue:noop.saved.get(KEY)});noop.resolve();await inflight;assert.equal(noop.api.getStatus().sent,1);
   // Adversarial document/credential data must never cross the transport boundary.
+  for (const cause of ['engine_unavailable','tool_handler_failure','document_open_failure','preview_unavailable',
+    'preflight_failure','clipboard_failure','diagnostic_check_failure','SECRET.pdf','constructor','__proto__']) {
+    const c=harness();
+    c.api.setConsent(true);
+    c.api.capture('interface','SECRET failure','status',cause);
+    await c.api.flush();
+    const e=body(c.calls[0]);
+    const expected=['SECRET.pdf','constructor','__proto__'].includes(cause)?'interface_failure':cause;
+    assert.equal(e.tags.code,expected);
+    assert.deepEqual(e.fingerprint,['centralpdf-diagnostics-v1',expected,'editPdf','runtime']);
+    assert(!c.calls[0].options.body.includes('SECRET'));
+  }
   const privateVectors = [
     'CPF 123.456.789-09 CNPJ 12.345.678/0001-90',
     'João da Silva joao@example.invalid NF medição confidencial.pdf',

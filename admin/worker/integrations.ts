@@ -21,7 +21,7 @@ export async function sentryIssues(env: Env, fetcher: typeof fetch) {
   let raw:unknown;
   try { raw=await readJson(response,524288); } catch { throw new ApiError(503,'sentry_unavailable'); }
   if(!Array.isArray(raw)) throw new ApiError(503,'sentry_unavailable');
-  const codes=new Set('input_empty input_read_failure input_unsupported input_encrypted input_unsupported_encryption input_corrupted worker_failure recovery_limit recovery_read_failure font_fallback pdf_repaired_object resource_failure javascript_failure promise_failure console_failure interface_failure diagnostic_test'.split(' '));
+  const codes=new Set('input_empty input_read_failure input_unsupported input_encrypted input_unsupported_encryption input_corrupted worker_failure recovery_limit recovery_read_failure font_fallback pdf_repaired_object resource_failure javascript_failure promise_failure console_failure interface_failure engine_unavailable tool_handler_failure document_open_failure preview_unavailable preflight_failure diagnostic_check_failure clipboard_failure diagnostic_test'.split(' '));
   return {connected:true,url,issues:raw.slice(0,25).filter(i=>i && typeof i==='object' && String(i.project?.id)===env.SENTRY_PROJECT && /^\d+$/.test(String(i.id))).map(i=>({
     id:String(i.id),code:codes.has(i.metadata?.type)?i.metadata.type:'technical_error',
     count:/^\d+$/.test(String(i.count))?String(i.count):null,

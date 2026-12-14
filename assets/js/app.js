@@ -1105,7 +1105,7 @@
     await options.feedback?.paint();
     if (abortInactiveSession()) return;
     if (!valid.length) {
-      setStatus(rejected.map(item => `${item.file.name}: ${item.message}`).join(' ') || 'Nenhum arquivo compatível foi selecionado.', 'error');
+      setStatus(rejected.map(item => `${item.file.name}: ${item.message}`).join(' ') || 'Nenhum arquivo compatível foi selecionado.', 'error', 'input_logged');
       notifyFilesChanged('rejected');
       return;
     }
@@ -1115,8 +1115,8 @@
     }
     const prospectiveFiles = config.multiple ? [...state.files, ...valid] : valid;
     const qualityIssues = window.CentralPDFToolQuality?.validateFiles?.(queuedTool, prospectiveFiles) || [];
-    const blockingIssue = qualityIssues.find(item => item.level === 'error' && !/Adicione/i.test(item.message));
-    if (blockingIssue) { setStatus(blockingIssue.message, 'error'); notifyFilesChanged('rejected'); return; }
+    const blockingIssue = qualityIssues.find(item => item.level === 'error' && item.reason !== 'minimum');
+    if (blockingIssue) { setStatus(blockingIssue.message, 'error', preflightCause(blockingIssue)); notifyFilesChanged('rejected'); return; }
 
     // Organizador: o primeiro PDF abre o documento; os demais entram como novas páginas.
     if (queuedTool === 'organize') {
@@ -1166,7 +1166,7 @@
       } catch (error) {
         if (abortInactiveSession()) return;
         processButton.disabled = !hadDocument || !window.PDFVisualEditor?.hasDocument();
-        setStatus(readablePdfError(error), 'error');
+        setStatus(readablePdfError(error), 'error', 'document_open_failure');
       }
       return;
     }
@@ -1665,7 +1665,7 @@
   async function openFilePreview(file) {
     const preview = state.filePreviewCache.get(filePreviewKey(file));
     if (!preview?.dataUrl) {
-      setStatus('A prévia ampliada não está disponível para este arquivo.', 'error');
+      setStatus('A prévia ampliada não está disponível para este arquivo.', 'error', 'preview_unavailable');
       return;
     }
     $('#previewFileName').textContent = file.name;
@@ -2270,7 +2270,7 @@
   }
 
   function calculateSplitPlan(pageCount) {
-    if (!window.SplitPlanner) throw new Error('O planejador de divisão não carregou.');
+    if (!window.SplitPlanner) throw new EngineUnavailableError('O planejador de divisão não carregou.');
     const mode = $('#splitMode')?.value || 'custom';
     return window.SplitPlanner.buildSplitPlan(mode, pageCount, currentSplitOptions());
   }
@@ -2441,7 +2441,7 @@
 
   async function appendPdfFilesToOrganizer(files, prefix = 'import', sessionIsActive = () => true) {
     if (!sessionIsActive() || !files.length) return false;
-    if (!window.PDFLib) throw new Error('O motor de PDF não carregou.');
+    if (!window.PDFLib) throw new EngineUnavailableError('O motor de PDF não carregou.');
     const additions = [];
     for (const file of files) {
       if (!sessionIsActive()) return false;
@@ -2520,7 +2520,7 @@
 
   async function loadOrganizer(file, sessionIsActive = () => true) {
     if (!sessionIsActive() || !file) return false;
-    if (!window.PDFLib) { setStatus('O motor de PDF não carregou. Verifique a conexão com a internet.', 'error'); return false; }
+    if (!window.PDFLib) { setStatus('O motor de PDF não carregou. Verifique a conexão com a internet.', 'error', 'engine_unavailable'); return false; }
     setStatus('Lendo as páginas do documento...', 'processing');
     setProgress(undefined);
     try {
@@ -2540,7 +2540,7 @@
       return true;
     } catch (error) {
       if (!sessionIsActive()) return false;
-      console.error(error); setStatus(readablePdfError(error), 'error');
+      setStatus(readablePdfError(error), 'error', 'document_open_failure');
       return false;
     }
     finally { if (sessionIsActive()) setProgress(null); }
@@ -2971,7 +2971,7 @@
   function movePage(from,to) { if(!Number.isInteger(from)||from===to||from<0||to<0||from>=state.organizerPages.length||to>=state.organizerPages.length)return; pushOrganizerHistory(); const [page]=state.organizerPages.splice(from,1); state.organizerPages.splice(to,0,page); renderPageGridFromCache(); }
   function rotatePage(index,angle) { const page=state.organizerPages[index]; if(!page)return; pushOrganizerHistory(); page.rotation=(page.rotation+angle)%360; renderPageGridFromCache(); }
   function duplicatePage(index) { const page=state.organizerPages[index]; if(!page)return; pushOrganizerHistory(); state.organizerPages.splice(index+1,0,cloneOrganizerPage(page)); renderPageGridFromCache(); setStatus('Página duplicada.'); }
-  function deletePage(index) { if(state.organizerPages.length<=1){setStatus('O PDF precisa manter pelo menos uma página.','error');return;} pushOrganizerHistory(); const [removed]=state.organizerPages.splice(index,1); state.selectedPageIds.delete(removed.id); renderPageGridFromCache(); setStatus('Página removida da versão final. O original continua intacto.'); }
+  function deletePage(index) { if(state.organizerPages.length<=1){setStatus('O PDF precisa manter pelo menos uma página.','error','validation');return;} pushOrganizerHistory(); const [removed]=state.organizerPages.splice(index,1); state.selectedPageIds.delete(removed.id); renderPageGridFromCache(); setStatus('Página removida da versão final. O original continua intacto.'); }
   function rotateSelectedPages(angle) { const indexes=selectedOrganizerIndexes(); if(!indexes.length)return; pushOrganizerHistory(); indexes.forEach(index=>state.organizerPages[index].rotation=(state.organizerPages[index].rotation+angle)%360); renderPageGridFromCache(); setStatus(`${indexes.length} página(s) girada(s).`); }
   function duplicateSelectedPages() {
     const indexes=selectedOrganizerIndexes(); if(!indexes.length)return;
@@ -2987,7 +2987,7 @@
     } else state.organizerPages=OrganizerPlanner.duplicateIndexes(state.organizerPages,indexes,page=>cloneOrganizerPage(page));
     state.selectedPageIds.clear(); renderPageGridFromCache(); updateMergePreview(); setStatus(`${indexes.length} página(s) duplicada(s).`);
   }
-  function deleteSelectedPages() { const indexes=selectedOrganizerIndexes(); if(!indexes.length)return; if(state.organizerPages.length-indexes.length<1){setStatus('O PDF precisa manter pelo menos uma página.','error');return;} pushOrganizerHistory(); state.organizerPages=OrganizerPlanner.deleteIndexes(state.organizerPages,indexes); state.selectedPageIds.clear(); renderPageGridFromCache(); setStatus(`${indexes.length} página(s) removida(s).`); }
+  function deleteSelectedPages() { const indexes=selectedOrganizerIndexes(); if(!indexes.length)return; if(state.organizerPages.length-indexes.length<1){setStatus('O PDF precisa manter pelo menos uma página.','error','validation');return;} pushOrganizerHistory(); state.organizerPages=OrganizerPlanner.deleteIndexes(state.organizerPages,indexes); state.selectedPageIds.clear(); renderPageGridFromCache(); setStatus(`${indexes.length} página(s) removida(s).`); }
   function moveSelectedPagesToEdge(edge) { const indexes=selectedOrganizerIndexes(); if(!indexes.length)return; pushOrganizerHistory(); state.organizerPages=OrganizerPlanner.moveIndexesToEdge(state.organizerPages,indexes,edge); renderPageGridFromCache(); setStatus(`Páginas selecionadas movidas para o ${edge==='start'?'início':'fim'}.`); }
 
   function openOrganizerAddDialog(type='pdf', fixedIndex=null) {
@@ -3032,6 +3032,13 @@
     return { organize, editPdf, merge, split, extract, rotate, watermark, pageNumbers, imagesToPdf, imageConvert, compress, pdfToImage, crop, metadata, normalize, pdfToText, ocr, compare, redact, formBuilder, signPdf, pdfToOffice, documentsToPdf, extractImages, archivePdf, documentAssistant, structuredExtraction, documentAudit, classifyRename, protect, unlock, diagnose, repairAdvanced, flattenForms };
   }
 
+  class ToolValidationError extends Error {}
+  class EngineUnavailableError extends Error {}
+
+  function preflightCause(issue) {
+    return ['minimum', 'maximum', 'empty'].includes(issue?.reason) ? 'validation' : 'preflight_failure';
+  }
+
   async function processCurrentTool() {
     if (state.processing) return { ok: false, error: new Error('Já existe uma operação em andamento.') };
     state.processing = true;
@@ -3039,7 +3046,7 @@
     $('#pdfEditorSection')?.setAttribute('inert','');$('#organizerSection')?.setAttribute('inert','');fileInput.disabled=true;
     let finishTrace=null,succeeded=false;const measuredTool=state.tool;
     try {finishTrace=window.CentralPDFTelemetry?.startToolTrace?.(state.tool);}catch(_){}
-    try {const result=await executeCurrentTool();succeeded=result?.ok===true;return result;}
+    try {const result=await executeCurrentTool();succeeded=result?.ok===true;if(result?.validation)finishTrace=null;return result;}
     finally {
       try {finishTrace?.(succeeded);}catch(_){}
       try {window.CentralPDFAdminBridge?.record(measuredTool,succeeded?'completed':'failed');}catch(_){}
@@ -3051,13 +3058,23 @@
     setCompletionState(false);
     if (window.CentralPDFEnginesReady) await window.CentralPDFEnginesReady.catch(() => null);
     const professionalTools = new Set(['protect', 'unlock', 'diagnose', 'repairAdvanced', 'flattenForms']);
-    if (!professionalTools.has(state.tool) && !window.PDFLib) { const error = new Error('O motor de PDF não carregou. Abra o diagnóstico do sistema e prepare o modo offline.'); setStatus(error.message, 'error'); return { ok: false, error }; }
-    if (!state.files.length) { const error = new Error('Selecione pelo menos um arquivo.'); setStatus(error.message, 'error'); return { ok: false, error }; }
+    if (!state.files.length) {
+      const error = new ToolValidationError('Selecione pelo menos um arquivo.');
+      setStatus(error.message, 'error', 'validation');
+      return { ok: false, error, validation: true };
+    }
+    if (!professionalTools.has(state.tool) && !window.PDFLib) {
+      const error = new EngineUnavailableError('O motor de PDF não carregou. Abra o diagnóstico do sistema e prepare o modo offline.');
+      setStatus(error.message, 'error', 'engine_unavailable');
+      return { ok: false, error };
+    }
     const qualityRun = window.CentralPDFToolQuality?.beginRun?.({ tool: state.tool, files: Array.from(state.files), settings: collectSettingsValues() });
     if (qualityRun && qualityRun.ok === false) {
-      const error = new Error(qualityRun.preflight?.issues?.find(item => item.level === 'error')?.message || 'A pré-verificação impediu o processamento.');
-      setStatus(error.message, 'error');
-      return { ok: false, error };
+      const issue = qualityRun.preflight?.issues?.find(item => item.level === 'error');
+      const cause = preflightCause(issue);
+      const error = new Error(issue?.message || 'A pré-verificação impediu o processamento.');
+      setStatus(error.message, 'error', cause);
+      return { ok: false, error, validation: cause === 'validation' };
     }
     processButton.disabled = true;
     setStatus('Processando. Não feche esta janela...', 'processing');
@@ -3074,10 +3091,13 @@
       window.CentralPDFToolQuality?.finishRun?.(result || {});
       return { ok: true, result };
     } catch (error) {
-      console.error(error);
+      // The status owns this report. console.error is independently captured.
       window.CentralPDFToolQuality?.failRun?.(error);
-      setStatus(readablePdfError(error), 'error');
-      return { ok: false, error };
+      const validation = error instanceof ToolValidationError;
+      const cause = validation ? 'validation' :
+        error instanceof EngineUnavailableError ? 'engine_unavailable' : 'tool_handler_failure';
+      setStatus(readablePdfError(error), 'error', cause);
+      return { ok: false, error, validation };
     } finally {
       if (state.taskCompleted) processButton.disabled = true;
       else if (state.tool === 'merge') updateMergePreview();
@@ -3087,14 +3107,14 @@
   }
 
   async function editPdf() {
-    if (!window.PDFVisualEditor?.hasDocument()) throw new Error('Carregue o PDF e aguarde o editor abrir.');
+    if (!window.PDFVisualEditor?.hasDocument()) throw new ToolValidationError('Carregue o PDF e aguarde o editor abrir.');
     const result = await window.PDFVisualEditor.exportPdf();
     downloadBytes(result.bytes, `${outputBaseName('PDF_editado')}.pdf`, 'application/pdf');
     return { message: result.message || 'PDF editado e baixado.' };
   }
 
   async function organize() {
-    if (!state.organizerPages.length) throw new Error('Carregue o PDF e aguarde as páginas aparecerem.');
+    if (!state.organizerPages.length) throw new ToolValidationError('Carregue o PDF e aguarde as páginas aparecerem.');
     const { PDFDocument, degrees } = PDFLib;
     const output = await PDFDocument.create();
     const documents = new Map();
@@ -3130,7 +3150,7 @@
   }
 
   async function mergeVisualPages() {
-    if (!state.organizerPages.length) throw new Error('Aguarde as miniaturas das páginas carregarem.');
+    if (!state.organizerPages.length) throw new ToolValidationError('Aguarde as miniaturas das páginas carregarem.');
     const integrity = repairOrganizerSourceLinks();
     if (integrity.missing.length) {
       const first = integrity.missing[0];
@@ -3195,13 +3215,13 @@
   }
 
   async function merge() {
-    if (mergePdfSources().length < 2) throw new Error('Selecione pelo menos dois PDFs.');
+    if (mergePdfSources().length < 2) throw new ToolValidationError('Selecione pelo menos dois PDFs.');
     return mergeVisualPages();
   }
 
   async function split() {
-    if (!window.JSZip) throw new Error('O componente ZIP não carregou.');
-    if (!window.SplitPlanner) throw new Error('O planejador de divisão não carregou.');
+    if (!window.JSZip) throw new EngineUnavailableError('O componente ZIP não carregou.');
+    if (!window.SplitPlanner) throw new EngineUnavailableError('O planejador de divisão não carregou.');
     const allOutputs = [];
     const reports = [];
     for (let fileIndex = 0; fileIndex < state.files.length; fileIndex++) {
@@ -3255,7 +3275,7 @@
       setProgress(10+Math.round(((fileIndex+1)/state.files.length)*75));
     }
     if(allOutputs.length===1) downloadBytes(allOutputs[0].bytes, allOutputs[0].name, 'application/pdf');
-    else { if(!window.JSZip)throw new Error('O componente ZIP não carregou.'); const zip=new JSZip(); allOutputs.forEach(item=>zip.file(item.name,item.bytes)); if($('#extractManifest')?.checked)zip.file('RELATORIO_DA_EXTRACAO.txt',reports.join('\n')); downloadBlob(await zip.generateAsync({type:'blob'}),`${outputBaseName('paginas_extraidas')}.zip`); }
+    else { if(!window.JSZip)throw new EngineUnavailableError('O componente ZIP não carregou.'); const zip=new JSZip(); allOutputs.forEach(item=>zip.file(item.name,item.bytes)); if($('#extractManifest')?.checked)zip.file('RELATORIO_DA_EXTRACAO.txt',reports.join('\n')); downloadBlob(await zip.generateAsync({type:'blob'}),`${outputBaseName('paginas_extraidas')}.zip`); }
     return {message:`${allOutputs.length} arquivo(s) gerado(s) a partir de ${state.files.length} PDF(s).`};
   }
 
@@ -3285,9 +3305,9 @@
   async function watermark() {
     const type = $('#watermarkType')?.value || 'text';
     const text = String($('#watermarkText')?.value || '').trim();
-    if (type === 'text' && !text) throw new Error('Informe o texto da marca-d’água.');
+    if (type === 'text' && !text) throw new ToolValidationError('Informe o texto da marca-d’água.');
     const imageFile = $('#watermarkImageFile')?.files?.[0];
-    if (type === 'image' && !imageFile) throw new Error('Selecione uma imagem PNG ou JPG para a marca-d’água.');
+    if (type === 'image' && !imageFile) throw new ToolValidationError('Selecione uma imagem PNG ou JPG para a marca-d’água.');
     const sizePercent = clamp(Number($('#watermarkSize')?.value || 45), 5, 100) / 100;
     const opacity = clamp(Number($('#watermarkOpacity')?.value || 20) / 100, .03, 1);
     const rotation = clamp(Number($('#watermarkRotation')?.value || 0), -180, 180);
@@ -3445,7 +3465,7 @@
   }
 
   async function imageConvert() {
-    if (!window.JSZip && state.files.length > 1) throw new Error('O componente ZIP não carregou.');
+    if (!window.JSZip && state.files.length > 1) throw new EngineUnavailableError('O componente ZIP não carregou.');
     const format = $('#outputFormat')?.value || 'image/jpeg';
     const maxWidth = Math.max(1, Number($('#maxWidth')?.value || 1920));
     const maxHeight = Math.max(1, Number($('#maxHeight')?.value || 1080));
@@ -3500,7 +3520,7 @@
 
   async function analyzeCompressionPages(file, scope, pageText, fileIndex, fileTotal) {
     await ensurePdfWorker();
-    if (!window.CentralPDFCompressionEngine) throw new Error('O analisador inteligente de compressão não carregou.');
+    if (!window.CentralPDFCompressionEngine) throw new EngineUnavailableError('O analisador inteligente de compressão não carregou.');
     const loadingTask = pdfjsLib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) });
     let rendered = null;
     try {
@@ -3558,7 +3578,7 @@
     return bestCandidate;
   }
   async function compress() {
-    if (!window.pdfjsLib) throw new Error('O motor de renderização PDF.js não carregou.');
+    if (!window.pdfjsLib) throw new EngineUnavailableError('O motor de renderização PDF.js não carregou.');
     const mode = $('#compressionMode')?.value || 'recommended';
     const profile = AdvancedPlanner.compressionProfile(mode, { dpi: $('#compressionDpi')?.value, quality: $('#compressionQuality')?.value, grayscale: $('#compressionGrayscale')?.checked });
     const scope = $('#compressionScope')?.value || 'all';
@@ -3608,7 +3628,7 @@
 
     if (outputs.length === 1 && !includeReport) downloadBytes(outputs[0].bytes, outputs[0].name, 'application/pdf');
     else {
-      if (!window.JSZip) throw new Error('O componente ZIP não carregou.');
+      if (!window.JSZip) throw new EngineUnavailableError('O componente ZIP não carregou.');
       const zip = new JSZip();
       outputs.forEach(item => zip.file(item.name, item.bytes));
       if (includeReport) zip.file('RELATORIO_DE_COMPRESSAO.txt', reportLines.join('\n'));
@@ -3683,7 +3703,7 @@
     }
   }
   async function pdfToImage() {
-    if (!window.pdfjsLib) throw new Error('O motor PDF.js não carregou.');
+    if (!window.pdfjsLib) throw new EngineUnavailableError('O motor PDF.js não carregou.');
     await ensurePdfWorker();
     const mime=$('#pdfImageFormat')?.value||'image/jpeg'; const extension=mime==='image/png'?'png':mime==='image/webp'?'webp':'jpg';
     const dpi=Number($('#pdfImageDpi')?.value||150); const quality=clamp(Number($('#pdfImageQuality')?.value||88)/100,.3,1);
@@ -3704,7 +3724,7 @@
         }
       }
       if(outputs.length===1) downloadBlob(outputs[0].blob,outputs[0].name);
-      else{if(!window.JSZip) throw new Error('O componente ZIP não carregou.'); const zip=new JSZip(); outputs.forEach(item=>zip.file(item.name,item.blob)); downloadBlob(await zip.generateAsync({type:'blob'}),`${outputBaseName('PDF_para_imagens')}.zip`);}
+      else{if(!window.JSZip) throw new EngineUnavailableError('O componente ZIP não carregou.'); const zip=new JSZip(); outputs.forEach(item=>zip.file(item.name,item.blob)); downloadBlob(await zip.generateAsync({type:'blob'}),`${outputBaseName('PDF_para_imagens')}.zip`);}
       return {message:`${outputs.length} imagem(ns) ${extension.toUpperCase()} gerada(s) a partir de ${completed} página(s).`};
     }finally{for(const item of docs) await item.pdf.destroy();}
   }
@@ -3742,9 +3762,9 @@
   function calculateCropBox(mode,box){
     let top=0,right=0,bottom=0,left=0;
     if(mode==='presetHeader') top=mmToPoints(25); else if(mode==='presetFooter') bottom=mmToPoints(25); else if(mode==='presetEdges') top=right=bottom=left=mmToPoints(10);
-    else if(mode==='center') {const width=mmToPoints(Number($('#cropCenterWidth')?.value||180));const height=mmToPoints(Number($('#cropCenterHeight')?.value||250));if(width>box.width||height>box.height)throw new Error('A área central informada é maior que a página.');return{x:box.x+(box.width-width)/2,y:box.y+(box.height-height)/2,width,height};}
-    else {const factor=mode==='percent'?null:mmToPoints(1);const t=Number($('#cropTop')?.value||0),r=Number($('#cropRight')?.value||0),b=Number($('#cropBottom')?.value||0),l=Number($('#cropLeft')?.value||0);if([t,r,b,l].some(v=>v<0))throw new Error('Os valores de recorte não podem ser negativos.');if(mode==='percent'){top=box.height*t/100;bottom=box.height*b/100;left=box.width*l/100;right=box.width*r/100;}else{top=t*factor;right=r*factor;bottom=b*factor;left=l*factor;}}
-    const width=box.width-left-right,height=box.height-top-bottom;if(width<20||height<20)throw new Error('O recorte informado é maior que a página.');return{x:box.x+left,y:box.y+bottom,width,height};
+    else if(mode==='center') {const width=mmToPoints(Number($('#cropCenterWidth')?.value||180));const height=mmToPoints(Number($('#cropCenterHeight')?.value||250));if(width>box.width||height>box.height)throw new ToolValidationError('A área central informada é maior que a página.');return{x:box.x+(box.width-width)/2,y:box.y+(box.height-height)/2,width,height};}
+    else {const factor=mode==='percent'?null:mmToPoints(1);const t=Number($('#cropTop')?.value||0),r=Number($('#cropRight')?.value||0),b=Number($('#cropBottom')?.value||0),l=Number($('#cropLeft')?.value||0);if([t,r,b,l].some(v=>v<0))throw new ToolValidationError('Os valores de recorte não podem ser negativos.');if(mode==='percent'){top=box.height*t/100;bottom=box.height*b/100;left=box.width*l/100;right=box.width*r/100;}else{top=t*factor;right=r*factor;bottom=b*factor;left=l*factor;}}
+    const width=box.width-left-right,height=box.height-top-bottom;if(width<20||height<20)throw new ToolValidationError('O recorte informado é maior que a página.');return{x:box.x+left,y:box.y+bottom,width,height};
   }
 
   async function metadata() {
@@ -3765,7 +3785,7 @@
   }
 
   async function runIntelligenceTool(tool) {
-    if (!window.CentralPDFIntelligence?.process) throw new Error('O módulo de inteligência documental não foi carregado.');
+    if (!window.CentralPDFIntelligence?.process) throw new EngineUnavailableError('O módulo de inteligência documental não foi carregado.');
     const result = await window.CentralPDFIntelligence.process(tool, { files: state.files, progress: setProgress, cancelled: () => Boolean(window.CentralPDFFoundation?.isCancellationRequested?.()) });
     for (const output of result.outputs || []) downloadBlob(output.blob, output.filename);
     return { message: result.message || 'Análise documental concluída.' };
@@ -3776,14 +3796,14 @@
   async function classifyRename() { return runIntelligenceTool('classifyRename'); }
 
   async function compare() {
-    if (!window.CentralPDFCompare?.process) throw new Error('O módulo de comparação não foi carregado.');
+    if (!window.CentralPDFCompare?.process) throw new EngineUnavailableError('O módulo de comparação não foi carregado.');
     const result = await window.CentralPDFCompare.process({ files: state.files, progress: setProgress, cancelled: () => Boolean(window.CentralPDFFoundation?.isCancellationRequested?.()) });
     for (const output of result.outputs || []) downloadBlob(output.blob, output.filename);
     return { message: result.message || 'Comparação concluída.' };
   }
 
   async function redact() {
-    if (!window.CentralPDFRedaction?.process) throw new Error('O módulo de censura não foi carregado.');
+    if (!window.CentralPDFRedaction?.process) throw new EngineUnavailableError('O módulo de censura não foi carregado.');
     const result = await window.CentralPDFRedaction.process({ files: state.files, progress: setProgress, cancelled: () => Boolean(window.CentralPDFFoundation?.isCancellationRequested?.()) });
     const outputs = result.outputs || [];
     if (outputs.length === 1) downloadBlob(outputs[0].blob, outputs[0].filename);
@@ -3800,21 +3820,21 @@
   }
 
   async function formBuilder() {
-    if (!window.CentralPDFForms?.process) throw new Error('O designer de formulários não foi carregado.');
+    if (!window.CentralPDFForms?.process) throw new EngineUnavailableError('O designer de formulários não foi carregado.');
     const result = await window.CentralPDFForms.process({ files: state.files, progress: setProgress, cancelled: () => Boolean(window.CentralPDFFoundation?.isCancellationRequested?.()) });
     for (const output of result.outputs || []) downloadBlob(output.blob, output.filename);
     return { message: result.message || 'Formulário preenchível criado.' };
   }
 
   async function signPdf() {
-    if (!window.CentralPDFSignatures?.process) throw new Error('O módulo de assinaturas não foi carregado.');
+    if (!window.CentralPDFSignatures?.process) throw new EngineUnavailableError('O módulo de assinaturas não foi carregado.');
     const result = await window.CentralPDFSignatures.process({ files: state.files, progress: setProgress, cancelled: () => Boolean(window.CentralPDFFoundation?.isCancellationRequested?.()) });
     for (const output of result.outputs || []) downloadBlob(output.blob, output.filename);
     return { message: result.message || 'Assinatura visual aplicada.' };
   }
 
   async function ocr() {
-    if (!window.CentralPDFOCR?.process) throw new Error('O módulo OCR não foi carregado.');
+    if (!window.CentralPDFOCR?.process) throw new EngineUnavailableError('O módulo OCR não foi carregado.');
     const result = await window.CentralPDFOCR.process({
       files: state.files,
       progress: setProgress,
@@ -3826,7 +3846,7 @@
   }
 
   async function pdfToText() {
-    if(!window.pdfjsLib) throw new Error('O motor PDF.js não carregou.');
+    if(!window.pdfjsLib) throw new EngineUnavailableError('O motor PDF.js não carregou.');
     await ensurePdfWorker();
     const headers=Boolean($('#textPageHeaders')?.checked);
     const outputs=[];
@@ -3849,7 +3869,7 @@
     }
     if(outputs.length===1) downloadBlob(outputs[0].blob,`${outputBaseName(baseName(outputs[0].name))}.txt`);
     else{
-      if(!window.JSZip) throw new Error('O componente ZIP não carregou.');
+      if(!window.JSZip) throw new EngineUnavailableError('O componente ZIP não carregou.');
       const zip=new JSZip(); outputs.forEach(item=>zip.file(item.name,item.blob));
       downloadBlob(await zip.generateAsync({type:'blob'}),`${outputBaseName('textos_extraidos')}.zip`);
     }
@@ -3859,28 +3879,28 @@
 
 
   async function pdfToOffice() {
-    if (!window.CentralPDFConversions?.processPdfToOffice) throw new Error('O módulo de conversões 0.19 não foi carregado.');
+    if (!window.CentralPDFConversions?.processPdfToOffice) throw new EngineUnavailableError('O módulo de conversões 0.19 não foi carregado.');
     const result = await window.CentralPDFConversions.processPdfToOffice({ files: state.files, progress: setProgress, cancelled: () => Boolean(window.CentralPDFFoundation?.isCancellationRequested?.()) });
     await deliverConversionOutputs(result.outputs || [], 'arquivos_Office.zip');
     return { message: result.message || 'Conversão para Office concluída.' };
   }
 
   async function documentsToPdf() {
-    if (!window.CentralPDFConversions?.processDocumentsToPdf) throw new Error('O módulo de conversões 0.19 não foi carregado.');
+    if (!window.CentralPDFConversions?.processDocumentsToPdf) throw new EngineUnavailableError('O módulo de conversões 0.19 não foi carregado.');
     const result = await window.CentralPDFConversions.processDocumentsToPdf({ files: state.files, progress: setProgress, cancelled: () => Boolean(window.CentralPDFFoundation?.isCancellationRequested?.()) });
     await deliverConversionOutputs(result.outputs || [], 'documentos_convertidos.zip');
     return { message: result.message || 'Documentos convertidos para PDF.' };
   }
 
   async function extractImages() {
-    if (!window.CentralPDFConversions?.processExtractImages) throw new Error('O módulo de conversões 0.19 não foi carregado.');
+    if (!window.CentralPDFConversions?.processExtractImages) throw new EngineUnavailableError('O módulo de conversões 0.19 não foi carregado.');
     const result = await window.CentralPDFConversions.processExtractImages({ files: state.files, progress: setProgress, cancelled: () => Boolean(window.CentralPDFFoundation?.isCancellationRequested?.()) });
     await deliverConversionOutputs(result.outputs || [], 'imagens_extraidas.zip');
     return { message: result.message || 'Extração de imagens concluída.' };
   }
 
   async function archivePdf() {
-    if (!window.CentralPDFConversions?.processArchivePdf) throw new Error('O módulo de conversões 0.19 não foi carregado.');
+    if (!window.CentralPDFConversions?.processArchivePdf) throw new EngineUnavailableError('O módulo de conversões 0.19 não foi carregado.');
     const result = await window.CentralPDFConversions.processArchivePdf({ files: state.files, progress: setProgress, cancelled: () => Boolean(window.CentralPDFFoundation?.isCancellationRequested?.()) });
     await deliverConversionOutputs(result.outputs || [], 'pacote_de_arquivamento.zip');
     return { message: result.message || 'Pacote de arquivamento criado.' };
@@ -3903,16 +3923,16 @@
         try { module = await import(new URL('vendor/libpdf-core.mjs', document.baseURI).href); }
         catch (_) {
           if (!window.CentralPDFRemoteEngines?.isAllowed?.()) {
-            throw new Error('O motor LibPDF local não foi encontrado. Execute PREPARAR_OFFLINE.bat ou autorize o download em Sistema > Preparar uso offline.');
+            throw new EngineUnavailableError('O motor LibPDF local não foi encontrado. Execute PREPARAR_OFFLINE.bat ou autorize o download em Sistema > Preparar uso offline.');
           }
           module = await import('https://esm.sh/@libpdf/core@0.4.1?bundle');
         }
-        if (!module?.PDF) throw new Error('A biblioteca foi carregada, mas a API PDF não foi encontrada.');
+        if (!module?.PDF) throw new EngineUnavailableError('A biblioteca foi carregada, mas a API PDF não foi encontrada.');
         state.libPdfEngine = module;
         return module;
       } catch (error) {
         state.libPdfEnginePromise = null;
-        throw new Error(`Não foi possível carregar o motor profissional. Abra pelo inicializador local e execute PREPARAR_OFFLINE.bat ou verifique a internet. Detalhe: ${error?.message || error}`);
+        throw new EngineUnavailableError(`Não foi possível carregar o motor profissional. Abra pelo inicializador local e execute PREPARAR_OFFLINE.bat ou verifique a internet. Detalhe: ${error?.message || error}`);
       }
     })();
     return state.libPdfEnginePromise;
@@ -3927,9 +3947,9 @@
     const password = String($('#protectPassword')?.value || '');
     const confirm = String($('#protectPasswordConfirm')?.value || '');
     const ownerPassword = String($('#protectOwnerPassword')?.value || '');
-    if (password.length < 8) throw new Error('Use uma senha com pelo menos 8 caracteres.');
-    if (password !== confirm) throw new Error('A confirmação da senha não corresponde.');
-    if (ownerPassword && ownerPassword === password) throw new Error('A senha administrativa deve ser diferente da senha de abertura.');
+    if (password.length < 8) throw new ToolValidationError('Use uma senha com pelo menos 8 caracteres.');
+    if (password !== confirm) throw new ToolValidationError('A confirmação da senha não corresponde.');
+    if (ownerPassword && ownerPassword === password) throw new ToolValidationError('A senha administrativa deve ser diferente da senha de abertura.');
     const algorithm = $('#protectAlgorithm')?.value || 'AES-256';
     const { PDF } = await loadLibPdfEngine();
     const permissions = {
@@ -3959,7 +3979,7 @@
 
   async function unlock() {
     const password = String($('#unlockPassword')?.value || '');
-    if (!password && (!state.files.length || !state.files.every(file => filesOpeningWithoutPassword.has(file)))) throw new Error('Informe a senha atual do PDF.');
+    if (!password && (!state.files.length || !state.files.every(file => filesOpeningWithoutPassword.has(file)))) throw new ToolValidationError('Informe a senha atual do PDF.');
     const PDF = password ? (await loadLibPdfEngine()).PDF : null;
     const outputs = [];
     for (let index = 0; index < state.files.length; index++) {
@@ -3971,8 +3991,8 @@
         continue;
       }
       const pdf = await PDF.load(new Uint8Array(await file.arrayBuffer()), { credentials: password });
-      if (!pdf.isEncrypted) throw new Error(`${file.name} não está protegido por senha.`);
-      if (!pdf.isAuthenticated) throw new Error(`Senha incorreta para ${file.name}.`);
+      if (!pdf.isEncrypted) throw new ToolValidationError(`${file.name} não está protegido por senha.`);
+      if (!pdf.isAuthenticated) throw new ToolValidationError(`Senha incorreta para ${file.name}.`);
       try { pdf.removeProtection(); }
       catch (error) { throw new Error(`Não foi possível remover a proteção de ${file.name}. Tente a senha administrativa/proprietário. ${error?.message || ''}`); }
       outputs.push({ name: `${baseName(file.name)}_desbloqueado.pdf`, bytes: await pdf.save() });
@@ -4025,7 +4045,7 @@
     }
     const text = buildDiagnosticText(reports);
     if (includeJson) {
-      if (!window.JSZip) throw new Error('O componente ZIP não carregou.');
+      if (!window.JSZip) throw new EngineUnavailableError('O componente ZIP não carregou.');
       const zip = new JSZip();
       zip.file('diagnostico.txt', text);
       zip.file('diagnostico.json', JSON.stringify({ geradoEm: new Date().toISOString(), relatorios: reports }, null, 2));
@@ -4102,7 +4122,7 @@
       if (pdf.isEncrypted && !pdf.isAuthenticated) throw new Error(`${file.name} exige uma senha válida.`);
       const form = pdf.getForm();
       const fields = form?.getFields?.() || [];
-      if (!fields.length) throw new Error(`${file.name} não possui campos de formulário AcroForm.`);
+      if (!fields.length) throw new ToolValidationError(`${file.name} não possui campos de formulário AcroForm.`);
       totalFields += fields.length;
       form.flatten();
       outputs.push({ name: `${baseName(file.name)}_formulario_fixado.pdf`, bytes: await pdf.save() });
@@ -4143,7 +4163,7 @@
 
   async function downloadPdfOutputs(outputs, zipBaseName) {
     if(outputs.length===1){downloadBytes(outputs[0].bytes,outputs[0].name,'application/pdf');return;}
-    if(!window.JSZip) throw new Error('O componente ZIP não carregou.');
+    if(!window.JSZip) throw new EngineUnavailableError('O componente ZIP não carregou.');
     const zip=new JSZip(); outputs.forEach(item=>zip.file(item.name,item.bytes));
     downloadBlob(await zip.generateAsync({type:'blob'}),`${zipBaseName}.zip`);
   }
@@ -4189,28 +4209,28 @@
   }
 
   function parsePages(text, pageCount) {
-    if (!text.trim()) throw new Error('Informe as páginas. Exemplo: 1-3,5.');
+    if (!text.trim()) throw new ToolValidationError('Informe as páginas. Exemplo: 1-3,5.');
     const result = [], seen = new Set();
     for (const token of text.split(',')) {
       const part = token.trim(); if (!part) continue;
       let numbers;
       if (part.includes('-')) {
         const match = part.match(/^(\d+)\s*-\s*(\d+)$/);
-        if (!match) throw new Error(`Intervalo inválido: ${part}`);
+        if (!match) throw new ToolValidationError(`Intervalo inválido: ${part}`);
         const start = Number(match[1]), end = Number(match[2]);
-        if (start > end) throw new Error(`Intervalo invertido: ${part}`);
+        if (start > end) throw new ToolValidationError(`Intervalo invertido: ${part}`);
         numbers = Array.from({ length: end - start + 1 }, (_, i) => start + i);
       } else {
-        if (!/^\d+$/.test(part)) throw new Error(`Página inválida: ${part}`);
+        if (!/^\d+$/.test(part)) throw new ToolValidationError(`Página inválida: ${part}`);
         numbers = [Number(part)];
       }
       numbers.forEach(number => {
-        if (number < 1 || number > pageCount) throw new Error(`A página ${number} não existe. O PDF possui ${pageCount} página(s).`);
+        if (number < 1 || number > pageCount) throw new ToolValidationError(`A página ${number} não existe. O PDF possui ${pageCount} página(s).`);
         const index = number - 1;
         if (!seen.has(index)) { seen.add(index); result.push(index); }
       });
     }
-    if (!result.length) throw new Error('Nenhuma página válida foi informada.');
+    if (!result.length) throw new ToolValidationError('Nenhuma página válida foi informada.');
     return result;
   }
 
@@ -4288,10 +4308,10 @@
   function formatBytes(bytes) { if (!bytes) return '0 B'; const units = ['B', 'KB', 'MB', 'GB']; const index = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1); return `${(bytes / 1024 ** index).toFixed(index ? 1 : 0)} ${units[index]}`; }
   function escapeHtml(value) { return String(value).replace(/[&<>'"]/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#039;', '"': '&quot;' }[char])); }
   function clamp(value, min, max) { return Math.min(max, Math.max(min, value)); }
-  function setStatus(message, type = '') {
+  function setStatus(message, type = '', cause = '') {
     statusBox.textContent = message;
     statusBox.className = `status-box${type ? ` ${type}` : ''}`;
-    window.dispatchEvent(new CustomEvent('centralpdf-status', { detail: { message, type } }));
+    window.dispatchEvent(new CustomEvent('centralpdf-status', { detail: { message, type, cause } }));
   }
 
   function projectFileId(file, index = 0) {
