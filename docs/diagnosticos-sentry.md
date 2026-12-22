@@ -204,3 +204,24 @@ Em 12/12/2026, o rastreamento foi testado com receptor HTTP local e operação r
 do app. A consulta autenticada no Sentry não estava disponível na sessão de
 desenvolvimento; estes testes **não confirmam a exibição de traces no painel**.
 O teste HTTP de 19/10 refere-se somente ao diagnóstico de erros anterior.
+
+## CENTRAL-PDF-16 — classificação em 14/12/2026
+
+O evento histórico não permite reconstruir a causa. A classificação abaixo vale para novos eventos. O status carrega uma causa local estruturada. Só códigos previstos no dicionário podem entrar no diagnóstico remoto, sujeito ao consentimento existente.
+
+| Caminho | Classe | Tratamento |
+|---|---|---|
+| Entrada sem arquivo aceito | Validação já registrada | `input_logged` mantém o aviso individual e a mensagem na tela. Sem segunda captura, mesmo com atraso. Erros reais de entrada mantêm seus códigos `input_*`. |
+| Pré-verificação na entrada ou na execução | Validação | Mínimo, máximo e arquivo vazio ficam locais quando bloqueiam a operação. |
+| Pré-verificação sem catálogo válido ou bloqueio desconhecido | Interna | `preflight_failure` |
+| Processamento sem arquivo, exclusão da última página individual ou em lote, parâmetros sinalizados por ToolValidationError | Validação | Aviso local e mensagem na tela, sem envio ao Sentry |
+| Abertura no editor ou organizador | Processamento | `document_open_failure` |
+| Prévia ampliada indisponível | Interface | `preview_unavailable` |
+| Motor ausente no organizador, na execução ou indicado por EngineUnavailableError | Ambiente | `engine_unavailable` |
+| Exceção não classificada da ferramenta | Processamento | `tool_handler_failure` |
+| Verificação interna e cópia de logs, chamadas diretas em stable-1.0.js | Interface e ambiente | `diagnostic_check_failure` e `clipboard_failure` |
+| Origem de interface sem causa reconhecida | Indeterminada | `interface_failure` como reserva |
+
+Os códigos específicos preexistentes têm prioridade. O organizador e o executor deixam o status registrar a exceção uma vez, evitando repetir a captura pelo console. O observador de progresso em foundation.js e as atualizações de progresso do OCR não geram diagnóstico de interface. Uma transação de desempenho autorizada pode acompanhar uma falha real.
+
+Os testes input-validation-local.test.py e diagnostics-telemetry.test.py interceptam o transporte para verificar avisos locais, repetição após 60 segundos simulados, falhas simuladas e ausência de conteúdo privado. O teste diagnostics-telemetry.test.js verifica o dicionário fechado. Esses testes não confirmam a entrega em produção.

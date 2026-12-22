@@ -8,7 +8,17 @@
   const MAX_QUEUE=20, MAX_AGE=15*60*1000, MAX_SENT=30, PER_MINUTE=10;
   const tools=new Set('organize editPdf merge split extract rotate watermark pageNumbers imagesToPdf imageConvert compress pdfToImage crop metadata normalize pdfToText ocr compare redact formBuilder signPdf pdfToOffice documentsToPdf extractImages archivePdf documentAssistant structuredExtraction documentAudit classifyRename protect unlock diagnose repairAdvanced flattenForms'.split(' '));
   const components=new Set('app.js pdf-editor.js pdf-native-text.js pdf-ingest.js foundation.js stable-1.0.js engine-loader.js compression-engine.js ocr-0.16.js compare-0.17.js redaction-0.17.js forms-signatures-0.18.js conversions-0.19.js intelligence-0.20.js workspace-modernization.js'.split(' '));
+  const interfaceMessages={
+    engine_unavailable:'Motor de processamento indisponível.',
+    tool_handler_failure:'Falha ao executar a ferramenta.',
+    document_open_failure:'Falha ao abrir o documento na ferramenta.',
+    preview_unavailable:'Prévia ampliada indisponível.',
+    preflight_failure:'Falha interna na pré-verificação.',
+    diagnostic_check_failure:'Falha interna no autodiagnóstico.',
+    clipboard_failure:'Falha ao copiar os logs.',
+  };
   const messages={
+    ...interfaceMessages,
     input_read_failure:'Falha ao ler arquivo local.',
     input_encrypted:'PDF protegido por senha.',
     input_unsupported_encryption:'Criptografia PDF incompatível.', input_corrupted:'Estrutura PDF inválida.',
@@ -91,7 +101,7 @@
       };
     }catch(_){return null;}
   }
-  function classify(kind,message,source){
+  function classify(kind,message,source,cause){
     const text=String(message||'').slice(0,4000),origin=String(source||'').slice(0,1000);
     if(/(?:chrome|moz|safari-web)-extension:\/\//i.test(text+' '+origin))return null;
     const code=origin.match(/(?:^|;\s*)código:\s*(empty|readFailure|unsupported|encrypted|unsupportedEncryption|corrupted|worker)(?:\s*;|$)/)?.[1];
@@ -104,10 +114,11 @@
     if(/Cannot load system font:/i.test(text))return 'font_fallback';
     if(/Removing parsed object:/i.test(text))return 'pdf_repaired_object';
     if(/requested file or directory could not be found|Não foi possível ler|NotFoundError|NotReadableError/i.test(text))return 'input_read_failure';
+    if(kind==='interface'&&typeof cause==='string'&&Object.hasOwn(interfaceMessages,cause))return cause;
     return ({javascript:'javascript_failure',promessa:'promise_failure',console:'console_failure',interface:'interface_failure',recurso:'resource_failure'})[kind]||null;
   }
-  function makeEvent(kind,message,source){
-    const code=classify(kind,message,source);if(!code)return null;
+  function makeEvent(kind,message,source,cause){
+    const code=classify(kind,message,source,cause);if(!code)return null;
     let tool='unknown';try{const active=window.CentralPDFApp?.getActiveTool?.();if(tools.has(active))tool=active;}catch(_){}
     const candidates=(String(source||'').slice(0,1000)+' '+String(message||'').slice(0,4000)).match(/assets\/js\/([a-z0-9.-]+\.js)/gi)||[];
     const component=candidates.map(path=>path.split('/').pop()).find(name=>components.has(name))||'runtime';
@@ -133,9 +144,9 @@
     if(queue.length>=MAX_QUEUE||sent>=MAX_SENT){discarded++;update();return false;}
     queue.push({key,type,traceGeneration,event:item,created:Date.now(),attempts:0});update();schedule();return true;
   }
-  function capture(kind,message,source){
+  function capture(kind,message,source,cause){
     if(!target||!consent)return false;
-    try {const item=makeEvent(kind,message,source);return item?enqueue(item):false;}catch(_){return false;}
+    try {const item=makeEvent(kind,message,source,cause);return item?enqueue(item):false;}catch(_){return false;}
   }
   function rateDelay(response,type){
     const header=response.headers.get('X-Sentry-Rate-Limits');

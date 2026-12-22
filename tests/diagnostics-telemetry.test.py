@@ -191,10 +191,24 @@ try:
         assert trace['contexts']['trace']['status'] == 'ok'
         assert trace['timestamp'] >= trace['start_timestamp']
         assert 'SECRET' not in trace_raw and 'PRIVATE_DOCUMENT_TEXT' not in trace_raw and 'Pessoa' not in trace_raw
-        # Failure is measured without forwarding its error message or document.
+        # Empty operations must stay local even with 100% sampling.
         page.evaluate("CentralPDFApp.clearAll();CentralPDFApp.processCurrentTool().then(()=>CentralPDFTelemetry.flush())")
+        assert len(received) == before + 1
+        assert page.evaluate('CentralPDFTelemetry.getStatus().pending') == 0
+        # One diagnostic and one separately authorized performance trace.
+        page.evaluate("""async () => {
+          window.CentralPDFConversions = {processDocumentsToPdf: async () => {throw new Error('PRIVATE_FAILURE')}};
+          await CentralPDFApp.openFilesInTool([new File(['PRIVATE_TEXT'],'SECRET.txt')],'documentsToPdf');
+          await CentralPDFApp.processCurrentTool();
+          await CentralPDFTelemetry.flush();
+        }""")
         page.wait_for_function('CentralPDFTelemetry.getStatus().tracesSent===2')
-        assert json.loads(received[-1].splitlines()[2])['contexts']['trace']['status'] == 'internal_error'
+        assert len(received) == before + 3
+        failure = {json.loads(raw.splitlines()[1])['type']: json.loads(raw.splitlines()[2])
+                   for raw in received[before+1:]}
+        assert failure['event']['tags']['code'] == 'tool_handler_failure'
+        assert failure['transaction']['contexts']['trace']['status'] == 'internal_error'
+        assert all('PRIVATE_' not in raw and 'SECRET' not in raw for raw in received[before+1:])
         second = tracing.new_page();second.goto(origin+'/test');second.wait_for_function('window.testReady')
         assert second.evaluate('CentralPDFTelemetry.getStatus().tracingConsent')
         page.evaluate("document.querySelector('#cp10Quality').showModal()")
@@ -202,8 +216,7 @@ try:
         second.wait_for_function('!CentralPDFTelemetry.getStatus().tracingConsent')
         assert second.evaluate('CentralPDFTelemetry.getStatus().consent'), 'Trace revocation preserves error consent'
         count = len(received)
-        # Use a successful real operation: an empty tool emits an authorized
-        # interface-error event even when performance tracing is revoked.
+        # A successful operation must not emit a trace after revocation.
         assert second.evaluate("""async()=>{
           HTMLAnchorElement.prototype.click=function(){};
           const pdf=await PDFLib.PDFDocument.create();pdf.addPage([200,200]);
