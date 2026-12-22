@@ -233,7 +233,7 @@ Estas são **versões adotadas no repositório**, não uma afirmação sobre a �
 | Node.js / Python | CI em Node.js `22` e Python `3.12` |
 | Migração da interface | React `19.3.1`, TypeScript `7.0.2`, Vite `8.3.8` |
 | Testes React (app) | Vitest `5.0.5`, jsdom `31.0.1`, Jest DOM `8.0.0`, user-event `14.6.14` |
-| Admin | Vite `8.3.5`, TypeScript `7.0.2`, Vitest `5.0.5` |
+| Admin | Vite `8.3.7`, TypeScript `7.0.2`, Vitest `5.0.5` |
 
 A CI valida as duas interfaces e o executável. O workflow Pages monta o site da raiz; publica em eventos elegíveis da `main`, e não em pull requests. Releases Windows são geradas por um fluxo próprio baseado em tags. [Arquitetura e distribuição](docs/reference/ESTRUTURA_DO_PROJETO.md).
 
